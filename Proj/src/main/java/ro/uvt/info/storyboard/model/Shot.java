@@ -1,8 +1,13 @@
 package ro.uvt.info.storyboard.model;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToMany;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 @Entity
@@ -13,6 +18,10 @@ public class Shot extends StoryElement {
 
     @Embedded
     private Sketch sketch;
+
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "shot_id")
+    private List<Marker> markers = new ArrayList<>();
 
     protected Shot() {
     }
@@ -51,8 +60,25 @@ public class Shot extends StoryElement {
         this.sketch = sketch;
     }
 
+    public List<Marker> getMarkers() {
+        return Collections.unmodifiableList(markers);
+    }
+
+    public void addMarker(Marker marker) {
+        markers.add(marker);
+    }
+
+    public boolean removeMarker(Marker marker) {
+        return markers.remove(marker);
+    }
+
     @Override
     public List<? extends StoryNode> getChildren() {
-        return sketch == null ? List.of() : List.of(sketch);
+        List<StoryNode> children = new ArrayList<>();
+        if (sketch != null) {
+            children.add(sketch);
+        }
+        children.addAll(markers);
+        return children;
     }
 }
