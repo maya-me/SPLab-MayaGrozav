@@ -1,7 +1,9 @@
 package ro.uvt.info.storyboard.dto;
 
+import ro.uvt.info.storyboard.model.CastMember;
 import ro.uvt.info.storyboard.model.DialogueLine;
 import ro.uvt.info.storyboard.model.Film;
+import ro.uvt.info.storyboard.model.Prop;
 import ro.uvt.info.storyboard.model.Scene;
 import ro.uvt.info.storyboard.model.Shot;
 import ro.uvt.info.storyboard.model.StageDirection;
@@ -28,14 +30,24 @@ public final class TreeMapper {
 
     public static ElementView toView(StoryElement element) {
         if (element instanceof StageDirection direction) {
-            return new ElementView(direction.getId(), "DIRECTION", direction.getText(), null, null);
+            return new ElementView(direction.getId(), "DIRECTION", direction.getText(), null, null, null, null);
         }
         if (element instanceof DialogueLine line) {
-            return new ElementView(line.getId(), "DIALOGUE", line.getText(), null, null);
+            CastMember member = line.getCastMember();
+            return new ElementView(line.getId(), "DIALOGUE", line.getText(), null, null,
+                    member == null ? null : member.getId(), member == null ? null : member.getName());
         }
         if (element instanceof Shot shot) {
-            return new ElementView(shot.getId(), "SHOT", null, shot.getTitle(), shot.getDurationSec());
+            return new ElementView(shot.getId(), "SHOT", null, shot.getTitle(), shot.getDurationSec(), null, null);
         }
         throw new IllegalStateException("Unknown element type: " + element.getClass().getSimpleName());
+    }
+
+    public static PropInfo toInfo(Prop prop) {
+        return new PropInfo(prop.getId(), prop.getTitle(), prop.getDetails(), prop.getPrice(), prop.getType());
+    }
+
+    public static CastMemberInfo toInfo(CastMember member) {
+        return new CastMemberInfo(member.getId(), member.getName());
     }
 }

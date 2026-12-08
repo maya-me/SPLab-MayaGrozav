@@ -12,7 +12,7 @@ Aplicație pentru planificarea unui film scurt: scenariul se organizează ca arb
   Cu pensula (1 celulă sau 3×3) celulele devin negre, cu radiera albe. Desenul se
   salvează ca șir de biți (base64, ~2,4 KB). Nu se folosesc imagini externe.
 - **Catalog per film.** Recuzita are titlu, detalii, preț și tip (`PROP` sau `BACKGROUND`).
-  Personajele au doar nume. Catalogul conține doar informații, fără desene.
+  Personajele (`CastMember`) au doar nume. Catalogul conține doar informații, fără desene.
 - **Markere.** Pe schița unui cadru se plasează markere într-o celulă, fiecare indicând
   un obiect de recuzită sau un personaj care apare în cadru.
 - **Scena** conține, în ordine: indicații scenice, replici de dialog (opțional atribuite unui
@@ -27,14 +27,14 @@ Aplicație pentru planificarea unui film scurt: scenariul se organizează ca arb
 Film
 └── Scene
     ├── StageDirection     (text)
-    ├── DialogueLine       (text, personaj opțional)
+    ├── DialogueLine       (text, personaj opțional din catalog)
     └── Shot               (titlu, durată în secunde)
         ├── Sketch         (grilă 160×90, biți)
-        └── Marker         (x, y în celule → Prop sau Character)
+        └── Marker         (x, y în celule → Prop sau CastMember)
 
 Catalog lateral (per film, referit din Marker și DialogueLine):
 Prop (titlu, detalii, preț, tip PROP | BACKGROUND)
-Character (nume)
+CastMember (nume)
 ```
 
 Arborele cerut este Film → Scene → Shot. Catalogul este o structură separată,
@@ -49,7 +49,7 @@ referită din frunze; nu face parte din arbore.
 | Elemente scenă: add / delete | `POST /scenes/{id}/directions`, `/dialogue`, `/shots`; `DELETE /elements/{id}` |
 | Schiță cadru: salvare / view / ștergere | `PUT /shots/{id}/sketch`, `GET /shots/{id}/sketch`, `DELETE /shots/{id}/sketch` |
 | Recuzită: add / view / delete | `POST /films/{id}/props`, `GET /films/{id}/props`, `DELETE /props/{id}` |
-| Personaje: add / view / delete | `POST /films/{id}/characters`, `GET /films/{id}/characters`, `DELETE /characters/{id}` |
+| Personaje: add / view / delete | `POST /films/{id}/cast`, `GET /films/{id}/cast`, `DELETE /cast/{id}` |
 | Markere: add / delete | `POST /shots/{id}/markers`, `DELETE /markers/{id}` |
 | **Summary** | `GET /films/{id}/summary` |
 | Actualizări live | `GET /films/{id}/events` (SSE) |
@@ -73,7 +73,7 @@ nefolosită; pentru fiecare personaj, numărul de replici și scenele/cadrele î
 - Rezoluția grilei este fixă (160×90) și nu se poate schimba.
 - Ștergerea în arbore se face în cascadă în jos: filmul își șterge scenele și catalogul,
   scena își șterge elementele, cadrul își șterge schița și markerele.
-- Ștergerea unui `Prop` / `Character` folosit în markere sau replici este refuzată
+- Ștergerea unui `Prop` / `CastMember` folosit în markere sau replici este refuzată
   (HTTP 409, cu lista locurilor unde e folosit); nu se face ștergere în cascadă.
 - Un marker care ar depăși plafonul de buget (`budgetCap`, opțional, pe film) este refuzat.
 - Un cadru are cel mult un background.
