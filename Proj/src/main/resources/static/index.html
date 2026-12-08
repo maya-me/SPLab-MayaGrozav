@@ -2,10 +2,28 @@
 <html lang="ro">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Storyboard Studio</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <h1>Storyboard Studio</h1>
-    <p>Aplicația rulează.</p>
+    <header class="topbar">
+      <h1>Storyboard Studio</h1>
+    </header>
+    <div id="error" class="error" hidden></div>
+    <div class="layout">
+      <aside class="sidebar">
+        <h2>Filme</h2>
+        <ul id="film-list" class="film-list"></ul>
+        <form id="film-form" class="stack">
+          <input name="title" placeholder="Titlu film" required />
+          <input name="budgetCap" type="number" min="0" step="0.01" placeholder="Plafon buget (opțional)" />
+          <button type="submit">Adaugă film</button>
+        </form>
+      </aside>
+      <main id="film-view" class="film-view"></main>
+    </div>
+    <script src="app.js"></script>
   </body>
 </html>
