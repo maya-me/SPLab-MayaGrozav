@@ -1,1 +1,2 @@
 rootProject.name = 'SPLab-MayaGrozav'
+include 'Proj'
