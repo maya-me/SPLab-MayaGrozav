@@ -2,6 +2,8 @@ package ro.uvt.info.storyboard.model;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 
 @Entity
 public class DialogueLine extends StoryElement {
@@ -9,11 +11,20 @@ public class DialogueLine extends StoryElement {
     @Column(length = 2000)
     private String text;
 
+    @ManyToOne
+    @JoinColumn(name = "cast_member_id")
+    private CastMember castMember;
+
     protected DialogueLine() {
     }
 
     public DialogueLine(String text) {
+        this(text, null);
+    }
+
+    public DialogueLine(String text, CastMember castMember) {
         this.text = text;
+        this.castMember = castMember;
     }
 
     public String getText() {
@@ -24,8 +35,12 @@ public class DialogueLine extends StoryElement {
         this.text = text;
     }
 
+    public CastMember getCastMember() {
+        return castMember;
+    }
+
     @Override
     public String getLabel() {
-        return "Line: " + text;
+        return castMember == null ? "Line: " + text : castMember.getName() + ": " + text;
     }
 }

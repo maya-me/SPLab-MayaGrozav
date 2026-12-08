@@ -13,12 +13,12 @@ public abstract class AddElementCommand implements Command<ElementView> {
         this.sceneId = sceneId;
     }
 
-    protected abstract StoryElement createElement();
+    protected abstract StoryElement createElement(CommandContext context, Scene scene);
 
     @Override
     public ElementView execute(CommandContext context) {
         Scene scene = Lookup.scene(context, sceneId);
-        StoryElement element = context.elements().save(createElement());
+        StoryElement element = context.elements().save(createElement(context, scene));
         scene.add(element);
         return TreeMapper.toView(element);
     }

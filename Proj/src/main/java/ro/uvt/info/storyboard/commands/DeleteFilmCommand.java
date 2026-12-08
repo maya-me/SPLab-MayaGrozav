@@ -1,5 +1,7 @@
 package ro.uvt.info.storyboard.commands;
 
+import ro.uvt.info.storyboard.model.Film;
+
 public class DeleteFilmCommand implements Command<Void> {
 
     private final Long filmId;
@@ -10,7 +12,10 @@ public class DeleteFilmCommand implements Command<Void> {
 
     @Override
     public Void execute(CommandContext context) {
-        context.films().delete(Lookup.film(context, filmId));
+        Film film = Lookup.film(context, filmId);
+        film.clearScenes();
+        context.films().flush();
+        context.films().delete(film);
         return null;
     }
 }
