@@ -2,6 +2,7 @@ package ro.uvt.info.storyboard.commands;
 
 import ro.uvt.info.storyboard.errors.BadRequestException;
 import ro.uvt.info.storyboard.model.Shot;
+import ro.uvt.info.storyboard.model.Scene;
 import ro.uvt.info.storyboard.model.StoryElement;
 
 public class AddShotCommand extends AddElementCommand {
@@ -16,7 +17,7 @@ public class AddShotCommand extends AddElementCommand {
     }
 
     @Override
-    protected StoryElement createElement() {
+    protected StoryElement createElement(CommandContext context, Scene scene) {
         if (durationSec <= 0) {
             throw new BadRequestException("durationSec must be positive");
         }

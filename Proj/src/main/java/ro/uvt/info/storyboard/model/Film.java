@@ -34,6 +34,14 @@ public class Film implements StoryNode {
     @OrderColumn(name = "position")
     private List<Scene> scenes = new ArrayList<>();
 
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "film_id")
+    private List<Prop> props = new ArrayList<>();
+
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "film_id")
+    private List<CastMember> castMembers = new ArrayList<>();
+
     protected Film() {
     }
 
@@ -81,6 +89,34 @@ public class Film implements StoryNode {
 
     public boolean remove(Scene scene) {
         return scenes.remove(scene);
+    }
+
+    public void clearScenes() {
+        scenes.clear();
+    }
+
+    public List<Prop> getProps() {
+        return Collections.unmodifiableList(props);
+    }
+
+    public void addProp(Prop prop) {
+        props.add(prop);
+    }
+
+    public boolean removeProp(Prop prop) {
+        return props.remove(prop);
+    }
+
+    public List<CastMember> getCastMembers() {
+        return Collections.unmodifiableList(castMembers);
+    }
+
+    public void addCastMember(CastMember castMember) {
+        castMembers.add(castMember);
+    }
+
+    public boolean removeCastMember(CastMember castMember) {
+        return castMembers.remove(castMember);
     }
 
     @Override

@@ -1,6 +1,7 @@
 package ro.uvt.info.storyboard.commands;
 
 import ro.uvt.info.storyboard.model.StageDirection;
+import ro.uvt.info.storyboard.model.Scene;
 import ro.uvt.info.storyboard.model.StoryElement;
 
 public class AddStageDirectionCommand extends AddElementCommand {
@@ -13,7 +14,7 @@ public class AddStageDirectionCommand extends AddElementCommand {
     }
 
     @Override
-    protected StoryElement createElement() {
+    protected StoryElement createElement(CommandContext context, Scene scene) {
         return new StageDirection(Validation.requireText(text, "text"));
     }
 }

@@ -11,6 +11,7 @@ import ro.uvt.info.storyboard.commands.AddDialogueLineCommand;
 import ro.uvt.info.storyboard.commands.AddShotCommand;
 import ro.uvt.info.storyboard.commands.AddStageDirectionCommand;
 import ro.uvt.info.storyboard.commands.DeleteElementCommand;
+import ro.uvt.info.storyboard.dto.DialogueRequest;
 import ro.uvt.info.storyboard.dto.ElementView;
 import ro.uvt.info.storyboard.dto.ShotRequest;
 import ro.uvt.info.storyboard.dto.TextRequest;
@@ -31,8 +32,8 @@ public class ElementController {
     }
 
     @PostMapping("/scenes/{sceneId}/dialogue")
-    public ResponseEntity<ElementView> addDialogue(@PathVariable Long sceneId, @RequestBody TextRequest request) {
-        return created(executor.execute(new AddDialogueLineCommand(sceneId, request.text())));
+    public ResponseEntity<ElementView> addDialogue(@PathVariable Long sceneId, @RequestBody DialogueRequest request) {
+        return created(executor.execute(new AddDialogueLineCommand(sceneId, request.text(), request.castMemberId())));
     }
 
     @PostMapping("/scenes/{sceneId}/shots")
