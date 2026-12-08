@@ -5,6 +5,7 @@ import ro.uvt.info.storyboard.model.CastMember;
 import ro.uvt.info.storyboard.model.Film;
 import ro.uvt.info.storyboard.model.Prop;
 import ro.uvt.info.storyboard.model.Scene;
+import ro.uvt.info.storyboard.model.Shot;
 
 final class Lookup {
 
@@ -34,5 +35,12 @@ final class Lookup {
     static CastMember castMember(CommandContext context, Long id) {
         return context.castMembers().findById(id)
                 .orElseThrow(() -> new NotFoundException("Cast member " + id + " not found"));
+    }
+
+    static Shot shot(CommandContext context, Long id) {
+        return context.elements().findById(id)
+                .filter(Shot.class::isInstance)
+                .map(Shot.class::cast)
+                .orElseThrow(() -> new NotFoundException("Shot " + id + " not found"));
     }
 }
