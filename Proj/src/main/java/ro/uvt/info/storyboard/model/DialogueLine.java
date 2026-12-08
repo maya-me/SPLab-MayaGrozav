@@ -43,4 +43,9 @@ public class DialogueLine extends StoryElement {
     public String getLabel() {
         return castMember == null ? "Line: " + text : castMember.getName() + ": " + text;
     }
+
+    @Override
+    public void accept(StoryVisitor visitor) {
+        visitor.visitDialogueLine(this);
+    }
 }

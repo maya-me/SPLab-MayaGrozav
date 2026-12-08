@@ -128,4 +128,12 @@ public class Film implements StoryNode {
     public List<? extends StoryNode> getChildren() {
         return getScenes();
     }
+
+    @Override
+    public void accept(StoryVisitor visitor) {
+        visitor.visitFilm(this);
+        for (Scene scene : scenes) {
+            scene.accept(visitor);
+        }
+    }
 }

@@ -7,4 +7,6 @@ public interface StoryNode {
     String getLabel();
 
     List<? extends StoryNode> getChildren();
+
+    void accept(StoryVisitor visitor);
 }

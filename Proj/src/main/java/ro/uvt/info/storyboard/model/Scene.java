@@ -79,4 +79,12 @@ public class Scene implements StoryNode {
     public List<? extends StoryNode> getChildren() {
         return getElements();
     }
+
+    @Override
+    public void accept(StoryVisitor visitor) {
+        visitor.visitScene(this);
+        for (StoryElement element : elements) {
+            element.accept(visitor);
+        }
+    }
 }
