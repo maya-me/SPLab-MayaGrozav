@@ -10,6 +10,7 @@ import ro.uvt.info.storyboard.model.Prop;
 import ro.uvt.info.storyboard.model.PropType;
 import ro.uvt.info.storyboard.model.Scene;
 import ro.uvt.info.storyboard.model.Shot;
+import ro.uvt.info.storyboard.visitors.BudgetVisitor;
 
 import java.math.BigDecimal;
 
@@ -49,6 +50,12 @@ class MarkerValidationTests {
 
     private void validate(Shot shot, Prop prop, CastMember member, int x, int y) {
         MarkerValidator.defaultChain().validate(new MarkerPlacement(film, shot, prop, member, x, y));
+    }
+
+    private BigDecimal totalCost() {
+        BudgetVisitor budget = new BudgetVisitor();
+        film.accept(budget);
+        return budget.getTotal();
     }
 
     private void place(Shot shot, Prop prop) {
@@ -115,13 +122,13 @@ class MarkerValidationTests {
         shot1.addMarker(new Marker(1, 1, car, null));
         shot2.addMarker(new Marker(1, 1, car, null));
         shot2.addMarker(new Marker(2, 2, car, null));
-        assertEquals(0, new BigDecimal("400").compareTo(Budget.totalCost(film)));
+        assertEquals(0, new BigDecimal("400").compareTo(totalCost()));
     }
 
     @Test
     void castMembersCostNothing() {
         shot1.addMarker(new Marker(1, 1, null, ana));
-        assertEquals(0, BigDecimal.ZERO.compareTo(Budget.totalCost(film)));
+        assertEquals(0, BigDecimal.ZERO.compareTo(totalCost()));
     }
 
     @Test
@@ -152,7 +159,7 @@ class MarkerValidationTests {
         for (int i = 0; i < 5; i++) {
             place(shot1, car);
         }
-        assertEquals(0, new BigDecimal("1000").compareTo(Budget.totalCost(film)));
+        assertEquals(0, new BigDecimal("1000").compareTo(totalCost()));
     }
 
     @Test

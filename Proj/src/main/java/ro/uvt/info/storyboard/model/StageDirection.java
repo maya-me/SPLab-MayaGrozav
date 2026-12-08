@@ -28,4 +28,9 @@ public class StageDirection extends StoryElement {
     public String getLabel() {
         return "Direction: " + text;
     }
+
+    @Override
+    public void accept(StoryVisitor visitor) {
+        visitor.visitStageDirection(this);
+    }
 }

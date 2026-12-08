@@ -81,4 +81,15 @@ public class Shot extends StoryElement {
         children.addAll(markers);
         return children;
     }
+
+    @Override
+    public void accept(StoryVisitor visitor) {
+        visitor.visitShot(this);
+        if (sketch != null) {
+            sketch.accept(visitor);
+        }
+        for (Marker marker : markers) {
+            marker.accept(visitor);
+        }
+    }
 }

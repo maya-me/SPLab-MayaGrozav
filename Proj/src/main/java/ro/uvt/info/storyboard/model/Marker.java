@@ -70,4 +70,9 @@ public class Marker implements StoryNode {
     public List<? extends StoryNode> getChildren() {
         return List.of();
     }
+
+    @Override
+    public void accept(StoryVisitor visitor) {
+        visitor.visitMarker(this);
+    }
 }

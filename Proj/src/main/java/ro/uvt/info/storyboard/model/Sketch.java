@@ -70,4 +70,9 @@ public class Sketch implements StoryNode {
     public List<? extends StoryNode> getChildren() {
         return List.of();
     }
+
+    @Override
+    public void accept(StoryVisitor visitor) {
+        visitor.visitSketch(this);
+    }
 }
