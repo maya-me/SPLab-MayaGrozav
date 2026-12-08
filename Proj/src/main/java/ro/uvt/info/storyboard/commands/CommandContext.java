@@ -4,6 +4,7 @@ import org.springframework.stereotype.Component;
 import ro.uvt.info.storyboard.persistence.CastMemberRepository;
 import ro.uvt.info.storyboard.persistence.DialogueLineRepository;
 import ro.uvt.info.storyboard.persistence.FilmRepository;
+import ro.uvt.info.storyboard.persistence.MarkerRepository;
 import ro.uvt.info.storyboard.persistence.PropRepository;
 import ro.uvt.info.storyboard.persistence.SceneRepository;
 import ro.uvt.info.storyboard.persistence.StoryElementRepository;
@@ -17,16 +18,18 @@ public class CommandContext {
     private final DialogueLineRepository dialogueLines;
     private final PropRepository props;
     private final CastMemberRepository castMembers;
+    private final MarkerRepository markers;
 
     public CommandContext(FilmRepository films, SceneRepository scenes, StoryElementRepository elements,
                           DialogueLineRepository dialogueLines, PropRepository props,
-                          CastMemberRepository castMembers) {
+                          CastMemberRepository castMembers, MarkerRepository markers) {
         this.films = films;
         this.scenes = scenes;
         this.elements = elements;
         this.dialogueLines = dialogueLines;
         this.props = props;
         this.castMembers = castMembers;
+        this.markers = markers;
     }
 
     public FilmRepository films() {
@@ -51,5 +54,9 @@ public class CommandContext {
 
     public CastMemberRepository castMembers() {
         return castMembers;
+    }
+
+    public MarkerRepository markers() {
+        return markers;
     }
 }

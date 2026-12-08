@@ -6,6 +6,7 @@ import ro.uvt.info.storyboard.model.DialogueLine;
 import ro.uvt.info.storyboard.model.Film;
 import ro.uvt.info.storyboard.model.Scene;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class DeleteCastMemberCommand implements Command<Void> {
@@ -19,9 +20,10 @@ public class DeleteCastMemberCommand implements Command<Void> {
     @Override
     public Void execute(CommandContext context) {
         CastMember member = Lookup.castMember(context, castMemberId);
-        List<String> usedIn = context.dialogueLines().findByCastMemberId(castMemberId).stream()
+        List<String> usedIn = new ArrayList<>(context.dialogueLines().findByCastMemberId(castMemberId).stream()
                 .map(line -> describe(context, line))
-                .toList();
+                .toList());
+        usedIn.addAll(Usages.ofMarkers(context, context.markers().findByCastMemberId(castMemberId)));
         if (!usedIn.isEmpty()) {
             throw new ConflictException("Cast member " + castMemberId + " is still used", usedIn);
         }
