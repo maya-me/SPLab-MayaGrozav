@@ -1,12 +1,18 @@
 package ro.uvt.info.storyboard.model;
 
+import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
+
+import java.util.List;
 
 @Entity
 public class Shot extends StoryElement {
 
     private String title;
     private int durationSec;
+
+    @Embedded
+    private Sketch sketch;
 
     protected Shot() {
     }
@@ -35,5 +41,18 @@ public class Shot extends StoryElement {
     @Override
     public String getLabel() {
         return "Shot: " + title + " (" + durationSec + "s)";
+    }
+
+    public Sketch getSketch() {
+        return sketch;
+    }
+
+    public void setSketch(Sketch sketch) {
+        this.sketch = sketch;
+    }
+
+    @Override
+    public List<? extends StoryNode> getChildren() {
+        return sketch == null ? List.of() : List.of(sketch);
     }
 }
