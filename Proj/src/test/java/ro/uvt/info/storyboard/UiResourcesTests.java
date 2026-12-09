@@ -42,6 +42,13 @@ class UiResourcesTests {
     }
 
     @Test
+    void gridScriptIsServed() throws Exception {
+        mvc.perform(get("/grid.js"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("WIDTH: 160")));
+    }
+
+    @Test
     void stylesheetIsServed() throws Exception {
         mvc.perform(get("/style.css")).andExpect(status().isOk());
     }
