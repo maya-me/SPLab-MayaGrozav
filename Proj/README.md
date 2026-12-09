@@ -3,7 +3,7 @@
 *Plan a short film shot by shot: sketch every frame, mark the props and characters in it,
 and let the app work out the runtime and the props budget.*
 
-Individual project for the Design Patterns course (Structuri de Proiectare), UVT.
+Individual project for the Design Patterns course, UVT. 
 Spring Boot REST API, H2 database and a plain HTML/JavaScript interface.
 
 ## Overview
@@ -127,26 +127,6 @@ the scenes and shots where they appear.
 | Storyboard (all frames, in order) | `GET /films/{id}/storyboard` |
 | Export / import a whole film (JSON) | `GET /films/{id}/export`, `POST /films/import` |
 | Live updates | `GET /events` (SSE) |
-
-## Rules and edge cases
-
-- The grid resolution is fixed (160×90) and cannot change.
-- Deleting cascades down the tree: a film deletes its scenes and catalog, a scene its shots,
-  a shot its texts, sketch and markers.
-- A prop or character still used in markers or dialogue cannot be deleted (HTTP 409, with the
-  list of places where it is used); there is no cascade into the catalog.
-- A marker that would push the props cost over the film's budget cap (optional) is refused.
-- A shot has at most one background.
-- A marker points to exactly one prop or one character, from the same film's catalog; a dialogue
-  line's character must also belong to the film.
-- Validation (HTTP 400): non-empty titles and texts, shot duration > 0, price ≥ 0, budget cap ≥ 0,
-  sketch of exactly 160×90 cells. Missing resources give HTTP 404.
-- Markers are independent of the drawing: redrawing the sketch does not move them.
-- Directions and dialogue belong to the shot; deleting the shot deletes them. Anything that
-  concerns the whole scene goes into the scene description.
-
-Out of scope: props that get destroyed during the film, costs of actors, locations or shooting
-days, authentication and multiple users.
 
 ## How to run
 
