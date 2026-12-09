@@ -38,7 +38,7 @@ class UiResourcesTests {
     void scriptIsServed() throws Exception {
         mvc.perform(get("/app.js"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("function refresh()")));
+                .andExpect(content().string(containsString("function refresh(")));
     }
 
     @Test
@@ -46,6 +46,19 @@ class UiResourcesTests {
         mvc.perform(get("/grid.js"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("WIDTH: 160")));
+    }
+
+    @Test
+    void iconsAreServed() throws Exception {
+        mvc.perform(get("/icons.js"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("function icon(")));
+    }
+
+    @Test
+    void fontsAreServed() throws Exception {
+        mvc.perform(get("/fonts/archivo-latin-ext-400-normal.woff2")).andExpect(status().isOk());
+        mvc.perform(get("/fonts/big-shoulders-display-latin-800-normal.woff2")).andExpect(status().isOk());
     }
 
     @Test

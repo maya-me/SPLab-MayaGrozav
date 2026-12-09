@@ -9,22 +9,12 @@
   </head>
   <body>
     <header class="topbar">
-      <h1>Storyboard Studio</h1>
-      <span id="live" class="live off">offline</span>
+      <a href="#/" class="brand">Storyboard Studio</a>
+      <span id="live" class="live off" title="Actualizare automată">offline</span>
     </header>
-    <div id="error" class="error" hidden></div>
-    <div class="layout">
-      <aside class="sidebar">
-        <h2>Filme</h2>
-        <ul id="film-list" class="film-list"></ul>
-        <form id="film-form" class="stack">
-          <input name="title" placeholder="Titlu film" required />
-          <input name="budgetCap" type="number" min="0" step="0.01" placeholder="Plafon buget (opțional)" />
-          <button type="submit">Adaugă film</button>
-        </form>
-      </aside>
-      <main id="film-view" class="film-view"></main>
-    </div>
+    <div id="error" class="error" role="alert" hidden></div>
+    <main id="app"></main>
+    <script src="icons.js"></script>
     <script src="grid.js"></script>
     <script src="app.js"></script>
   </body>

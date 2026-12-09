@@ -98,18 +98,26 @@ nefolosită; pentru fiecare personaj, numărul de replici și scenele/cadrele î
 
 ## Interfață
 
-Pagina de la `http://localhost:8081` permite toate operațiile de mai sus: lista de filme,
-arborele scenelor, catalogul, summary-ul și un editor de cadru (pensulă, radieră, anulare,
-plasarea markerelor prin click). Modul **Storyboard** arată toate cadrele filmului de la stânga
-la dreapta, grupate pe scene: deasupra filmul, scena și numărul cadrului, la mijloc schița cu
-markerele, dedesubt indicațiile, replicile, personajele și obiectele. Pagina se actualizează
-singură prin SSE când datele se schimbă.
+Interfața are trei niveluri, fiecare cu adresa lui (butonul Înapoi al browserului funcționează):
+
+1. **Filme** (`#/`): lista filmelor și formularul pentru un film nou.
+2. **Film** (`#/film/{id}`): fiecare scenă e o bandă de film cu cadrele ei (schițele în miniatură), plus fișa
+   filmului (durată, buget, personaje), recuzita și personajele. Modul **Storyboard**
+   (`#/film/{id}/storyboard`) arată cadrele de la stânga la dreapta, cu indicațiile, replicile,
+   personajele și obiectele sub fiecare cadru.
+3. **Editor de cadru** (`#/film/{id}/shot/{id}`): desenul încadrat în bandă de film, unelte cu iconițe
+   (pensulă, radieră, marker, grosime 1×1 sau 3×3, anulare, golire, salvare), marcarea obiectelor și
+   personajelor prin click, indicațiile și replicile cadrului, navigare la cadrul anterior / următor.
+
+Pagina se actualizează singură prin SSE când datele se schimbă, fără să întrerupă scrisul sau desenul.
+Iconițele sunt Material Symbols (Google, licență Apache 2.0), iar fonturile Archivo și Big Shoulders
+Display (licență OFL) sunt incluse în aplicație, deci interfața funcționează și fără internet.
 
 ## Rulare
 
 - Aplicația: `.\gradlew.bat :Proj:bootRun` (sau `StoryboardStudioApplication` din IntelliJ),
   apoi `http://localhost:8081`.
-- Testele (149, JUnit): `.\gradlew.bat :Proj:test`.
+- Testele (151, JUnit): `.\gradlew.bat :Proj:test`.
 - Consola bazei de date: `http://localhost:8081/h2-console`, JDBC URL
   `jdbc:h2:file:~/h2db/storyboarddb;AUTO_SERVER=TRUE`, user `sa`, fără parolă.
 
