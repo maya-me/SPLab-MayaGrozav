@@ -55,8 +55,9 @@ class CatalogApiTests {
         return postForId("/films", "{\"title\":\"Film\"}");
     }
 
-    private long createScene(long filmId, String title) throws Exception {
-        return postForId("/films/" + filmId + "/scenes", "{\"title\":\"" + title + "\"}");
+    private long createShot(long filmId) throws Exception {
+        long sceneId = postForId("/films/" + filmId + "/scenes", "{\"title\":\"Intro\"}");
+        return postForId("/scenes/" + sceneId + "/shots", "{\"title\":\"Wide\",\"durationSec\":5}");
     }
 
     private long createCastMember(long filmId, String name) throws Exception {
@@ -169,23 +170,23 @@ class CatalogApiTests {
     @Test
     void dialogueCanBeAttributedToCastMember() throws Exception {
         long filmId = createFilm();
-        long sceneId = createScene(filmId, "Intro");
+        long shotId = createShot(filmId);
         long anaId = createCastMember(filmId, "Ana");
 
-        mvc.perform(post("/scenes/" + sceneId + "/dialogue").contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(post("/shots/" + shotId + "/dialogue").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"text\":\"Hello\",\"castMemberId\":" + anaId + "}"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.castMemberId").value(anaId))
                 .andExpect(jsonPath("$.castMemberName").value("Ana"));
 
         mvc.perform(get("/films/" + filmId))
-                .andExpect(jsonPath("$.scenes[0].elements[0].castMemberName").value("Ana"));
+                .andExpect(jsonPath("$.scenes[0].shots[0].texts[0].castMemberName").value("Ana"));
     }
 
     @Test
     void dialogueWithoutCastMemberStillWorks() throws Exception {
-        long sceneId = createScene(createFilm(), "Intro");
-        mvc.perform(post("/scenes/" + sceneId + "/dialogue").contentType(MediaType.APPLICATION_JSON)
+        long shotId = createShot(createFilm());
+        mvc.perform(post("/shots/" + shotId + "/dialogue").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"text\":\"Hello\"}"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.castMemberId").doesNotExist());
@@ -193,16 +194,16 @@ class CatalogApiTests {
 
     @Test
     void dialogueWithCastMemberFromOtherFilmIsRejected() throws Exception {
-        long sceneId = createScene(createFilm(), "Intro");
+        long shotId = createShot(createFilm());
         long strangerId = createCastMember(createFilm(), "Stranger");
-        postExpecting("/scenes/" + sceneId + "/dialogue",
+        postExpecting("/shots/" + shotId + "/dialogue",
                 "{\"text\":\"Hello\",\"castMemberId\":" + strangerId + "}", 400);
     }
 
     @Test
     void dialogueWithUnknownCastMemberIsNotFound() throws Exception {
-        long sceneId = createScene(createFilm(), "Intro");
-        postExpecting("/scenes/" + sceneId + "/dialogue", "{\"text\":\"Hello\",\"castMemberId\":-1}", 404);
+        long shotId = createShot(createFilm());
+        postExpecting("/shots/" + shotId + "/dialogue", "{\"text\":\"Hello\",\"castMemberId\":-1}", 404);
     }
 
     @Test
@@ -217,24 +218,24 @@ class CatalogApiTests {
     @Test
     void deleteCastMemberUsedInDialogueIsConflict() throws Exception {
         long filmId = createFilm();
-        long sceneId = createScene(filmId, "Intro");
+        long shotId = createShot(filmId);
         long anaId = createCastMember(filmId, "Ana");
-        postForId("/scenes/" + sceneId + "/dialogue", "{\"text\":\"Hello\",\"castMemberId\":" + anaId + "}");
+        postForId("/shots/" + shotId + "/dialogue", "{\"text\":\"Hello\",\"castMemberId\":" + anaId + "}");
 
         mvc.perform(delete("/cast/" + anaId))
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.usedIn[0]").value("Scene 'Intro': Hello"));
+                .andExpect(jsonPath("$.usedIn[0]").value("Scene 'Intro', shot 'Wide': Hello"));
     }
 
     @Test
     void castMemberCanBeDeletedAfterItsLinesAreDeleted() throws Exception {
         long filmId = createFilm();
-        long sceneId = createScene(filmId, "Intro");
+        long shotId = createShot(filmId);
         long anaId = createCastMember(filmId, "Ana");
-        long lineId = postForId("/scenes/" + sceneId + "/dialogue",
+        long lineId = postForId("/shots/" + shotId + "/dialogue",
                 "{\"text\":\"Hello\",\"castMemberId\":" + anaId + "}");
 
-        mvc.perform(delete("/elements/" + lineId)).andExpect(status().isNoContent());
+        mvc.perform(delete("/texts/" + lineId)).andExpect(status().isNoContent());
         entityManager.flush();
         mvc.perform(delete("/cast/" + anaId)).andExpect(status().isNoContent());
     }
@@ -242,10 +243,10 @@ class CatalogApiTests {
     @Test
     void deleteFilmWithAttributedDialogueAndCatalog() throws Exception {
         long filmId = createFilm();
-        long sceneId = createScene(filmId, "Intro");
+        long shotId = createShot(filmId);
         long anaId = createCastMember(filmId, "Ana");
         postForId("/films/" + filmId + "/props", prop("Car", "200", "PROP"));
-        postForId("/scenes/" + sceneId + "/dialogue", "{\"text\":\"Hello\",\"castMemberId\":" + anaId + "}");
+        postForId("/shots/" + shotId + "/dialogue", "{\"text\":\"Hello\",\"castMemberId\":" + anaId + "}");
         entityManager.flush();
 
         mvc.perform(delete("/films/" + filmId)).andExpect(status().isNoContent());

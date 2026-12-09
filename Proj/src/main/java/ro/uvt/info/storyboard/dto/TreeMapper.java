@@ -7,9 +7,9 @@ import ro.uvt.info.storyboard.model.Marker;
 import ro.uvt.info.storyboard.model.Prop;
 import ro.uvt.info.storyboard.model.Scene;
 import ro.uvt.info.storyboard.model.Shot;
+import ro.uvt.info.storyboard.model.ShotText;
 import ro.uvt.info.storyboard.model.Sketch;
 import ro.uvt.info.storyboard.model.StageDirection;
-import ro.uvt.info.storyboard.model.StoryElement;
 
 public final class TreeMapper {
 
@@ -27,23 +27,33 @@ public final class TreeMapper {
 
     public static SceneTree toTree(Scene scene) {
         return new SceneTree(scene.getId(), scene.getTitle(), scene.getDescription(),
-                scene.getElements().stream().map(TreeMapper::toView).toList());
+                scene.getShots().stream().map(TreeMapper::toView).toList());
     }
 
-    public static ElementView toView(StoryElement element) {
-        if (element instanceof StageDirection direction) {
-            return new ElementView(direction.getId(), "DIRECTION", direction.getText(), null, null, null, null, null, null);
+    public static ShotView toView(Shot shot) {
+        return new ShotView(shot.getId(), shot.getTitle(), shot.getDurationSec(), shot.getSketch() != null,
+                shot.getTexts().stream().map(TreeMapper::toView).toList(),
+                shot.getMarkers().stream().map(TreeMapper::toView).toList());
+    }
+
+    public static TextView toView(ShotText text) {
+        if (text instanceof StageDirection direction) {
+            return new TextView(direction.getId(), "DIRECTION", direction.getText(), null, null);
         }
-        if (element instanceof DialogueLine line) {
+        if (text instanceof DialogueLine line) {
             CastMember member = line.getCastMember();
-            return new ElementView(line.getId(), "DIALOGUE", line.getText(), null, null,
-                    member == null ? null : member.getId(), member == null ? null : member.getName(), null, null);
+            return new TextView(line.getId(), "DIALOGUE", line.getText(),
+                    member == null ? null : member.getId(), member == null ? null : member.getName());
         }
-        if (element instanceof Shot shot) {
-            return new ElementView(shot.getId(), "SHOT", null, shot.getTitle(), shot.getDurationSec(), null, null,
-                    shot.getSketch() != null, shot.getMarkers().stream().map(TreeMapper::toView).toList());
-        }
-        throw new IllegalStateException("Unknown element type: " + element.getClass().getSimpleName());
+        throw new IllegalStateException("Unknown text type: " + text.getClass().getSimpleName());
+    }
+
+    public static MarkerView toView(Marker marker) {
+        Prop prop = marker.getProp();
+        CastMember member = marker.getCastMember();
+        return new MarkerView(marker.getId(), marker.getX(), marker.getY(),
+                prop == null ? null : prop.getId(), prop == null ? null : prop.getTitle(),
+                member == null ? null : member.getId(), member == null ? null : member.getName());
     }
 
     public static PropInfo toInfo(Prop prop) {
@@ -56,13 +66,5 @@ public final class TreeMapper {
 
     public static SketchView toView(Long shotId, Sketch sketch) {
         return new SketchView(shotId, Sketch.WIDTH, Sketch.HEIGHT, sketch.getBits(), sketch.blackCellCount());
-    }
-
-    public static MarkerView toView(Marker marker) {
-        Prop prop = marker.getProp();
-        CastMember member = marker.getCastMember();
-        return new MarkerView(marker.getId(), marker.getX(), marker.getY(),
-                prop == null ? null : prop.getId(), prop == null ? null : prop.getTitle(),
-                member == null ? null : member.getId(), member == null ? null : member.getName());
     }
 }

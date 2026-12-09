@@ -153,8 +153,8 @@ class MarkerApiTests {
     void treeShowsMarkersOfShot() throws Exception {
         postMarkerExpecting(shotId, propMarker(carId, 7, 8), 201);
         mvc.perform(get("/films/" + filmId))
-                .andExpect(jsonPath("$.scenes[0].elements[0].markers[0].propTitle").value("Car"))
-                .andExpect(jsonPath("$.scenes[0].elements[0].markers[0].x").value(7));
+                .andExpect(jsonPath("$.scenes[0].shots[0].markers[0].propTitle").value("Car"))
+                .andExpect(jsonPath("$.scenes[0].shots[0].markers[0].x").value(7));
     }
 
     @Test
@@ -198,7 +198,7 @@ class MarkerApiTests {
     @Test
     void propCanBeDeletedAfterItsShotIsDeleted() throws Exception {
         postMarkerExpecting(shotId, propMarker(carId, 1, 1), 201);
-        mvc.perform(delete("/elements/" + shotId)).andExpect(status().isNoContent());
+        mvc.perform(delete("/shots/" + shotId)).andExpect(status().isNoContent());
         entityManager.flush();
         mvc.perform(delete("/props/" + carId)).andExpect(status().isNoContent());
     }

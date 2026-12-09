@@ -1,12 +1,11 @@
 package ro.uvt.info.storyboard.visitors;
 
-import ro.uvt.info.storyboard.dto.FrameText;
 import ro.uvt.info.storyboard.dto.MarkerView;
 import ro.uvt.info.storyboard.dto.StoryboardFrame;
 import ro.uvt.info.storyboard.dto.StoryboardScene;
 import ro.uvt.info.storyboard.dto.StoryboardView;
+import ro.uvt.info.storyboard.dto.TextView;
 import ro.uvt.info.storyboard.dto.TreeMapper;
-import ro.uvt.info.storyboard.model.CastMember;
 import ro.uvt.info.storyboard.model.DialogueLine;
 import ro.uvt.info.storyboard.model.Film;
 import ro.uvt.info.storyboard.model.Marker;
@@ -29,7 +28,7 @@ public class StoryboardVisitor implements StoryVisitor {
         private final int number;
         private final int numberInScene;
         private final List<MarkerView> markers = new ArrayList<>();
-        private final List<FrameText> texts = new ArrayList<>();
+        private final List<TextView> texts = new ArrayList<>();
         private final Set<String> cast = new LinkedHashSet<>();
         private final Map<String, Integer> props = new LinkedHashMap<>();
 
@@ -53,26 +52,21 @@ public class StoryboardVisitor implements StoryVisitor {
         private final Scene scene;
         private final int number;
         private final List<FrameBuilder> frames = new ArrayList<>();
-        private final List<FrameText> pendingTexts = new ArrayList<>();
 
         private SceneBuilder(Scene scene, int number) {
             this.scene = scene;
             this.number = number;
         }
 
-        private FrameBuilder lastFrame() {
-            return frames.isEmpty() ? null : frames.get(frames.size() - 1);
-        }
-
         private StoryboardScene build() {
-            List<FrameText> sceneTexts = frames.isEmpty() ? List.copyOf(pendingTexts) : List.of();
             return new StoryboardScene(scene.getId(), number, scene.getTitle(), scene.getDescription(),
-                    frames.stream().map(FrameBuilder::build).toList(), sceneTexts);
+                    frames.stream().map(FrameBuilder::build).toList());
         }
     }
 
     private final List<SceneBuilder> scenes = new ArrayList<>();
     private Film film;
+    private FrameBuilder currentFrame;
     private int frameCount;
 
     @Override
@@ -87,64 +81,38 @@ public class StoryboardVisitor implements StoryVisitor {
 
     @Override
     public void visitShot(Shot shot) {
-        SceneBuilder scene = currentScene();
+        SceneBuilder scene = scenes.get(scenes.size() - 1);
         frameCount++;
-        FrameBuilder frame = new FrameBuilder(shot, frameCount, scene.frames.size() + 1);
-        if (scene.frames.isEmpty()) {
-            for (FrameText text : scene.pendingTexts) {
-                addText(frame, text);
-            }
-            scene.pendingTexts.clear();
-        }
-        scene.frames.add(frame);
+        currentFrame = new FrameBuilder(shot, frameCount, scene.frames.size() + 1);
+        scene.frames.add(currentFrame);
     }
 
     @Override
     public void visitStageDirection(StageDirection direction) {
-        attach(new FrameText("DIRECTION", direction.getText(), null));
+        currentFrame.texts.add(TreeMapper.toView(direction));
     }
 
     @Override
     public void visitDialogueLine(DialogueLine line) {
-        CastMember member = line.getCastMember();
-        attach(new FrameText("DIALOGUE", line.getText(), member == null ? null : member.getName()));
+        currentFrame.texts.add(TreeMapper.toView(line));
+        if (line.getCastMember() != null) {
+            currentFrame.cast.add(line.getCastMember().getName());
+        }
     }
 
     @Override
     public void visitMarker(Marker marker) {
-        FrameBuilder frame = currentScene().lastFrame();
-        frame.markers.add(TreeMapper.toView(marker));
+        currentFrame.markers.add(TreeMapper.toView(marker));
         if (marker.getCastMember() != null) {
-            frame.cast.add(marker.getCastMember().getName());
+            currentFrame.cast.add(marker.getCastMember().getName());
         }
         if (marker.getProp() != null) {
-            frame.props.merge(marker.getProp().getTitle(), 1, Integer::sum);
+            currentFrame.props.merge(marker.getProp().getTitle(), 1, Integer::sum);
         }
     }
 
     public StoryboardView getResult() {
         return new StoryboardView(film.getId(), film.getTitle(), frameCount,
                 scenes.stream().map(SceneBuilder::build).toList());
-    }
-
-    private SceneBuilder currentScene() {
-        return scenes.get(scenes.size() - 1);
-    }
-
-    private void attach(FrameText text) {
-        SceneBuilder scene = currentScene();
-        FrameBuilder frame = scene.lastFrame();
-        if (frame == null) {
-            scene.pendingTexts.add(text);
-        } else {
-            addText(frame, text);
-        }
-    }
-
-    private static void addText(FrameBuilder frame, FrameText text) {
-        frame.texts.add(text);
-        if (text.castMemberName() != null) {
-            frame.cast.add(text.castMemberName());
-        }
     }
 }

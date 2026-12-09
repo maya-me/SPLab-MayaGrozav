@@ -1,20 +1,20 @@
 package ro.uvt.info.storyboard.commands;
 
+import ro.uvt.info.storyboard.model.Shot;
+import ro.uvt.info.storyboard.model.ShotText;
 import ro.uvt.info.storyboard.model.StageDirection;
-import ro.uvt.info.storyboard.model.Scene;
-import ro.uvt.info.storyboard.model.StoryElement;
 
-public class AddStageDirectionCommand extends AddElementCommand {
+public class AddStageDirectionCommand extends AddTextCommand {
 
     private final String text;
 
-    public AddStageDirectionCommand(Long sceneId, String text) {
-        super(sceneId);
+    public AddStageDirectionCommand(Long shotId, String text) {
+        super(shotId);
         this.text = text;
     }
 
     @Override
-    protected StoryElement createElement(CommandContext context, Scene scene) {
+    protected ShotText createText(CommandContext context, Shot shot) {
         return new StageDirection(Validation.requireText(text, "text"));
     }
 }

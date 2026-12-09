@@ -38,9 +38,16 @@ final class Lookup {
     }
 
     static Shot shot(CommandContext context, Long id) {
-        return context.elements().findById(id)
-                .filter(Shot.class::isInstance)
-                .map(Shot.class::cast)
+        return context.shots().findById(id)
                 .orElseThrow(() -> new NotFoundException("Shot " + id + " not found"));
+    }
+
+    static Scene sceneOfShot(CommandContext context, Long shotId) {
+        return context.scenes().findByShotId(shotId)
+                .orElseThrow(() -> new NotFoundException("Shot " + shotId + " not found"));
+    }
+
+    static Film filmOfShot(CommandContext context, Long shotId) {
+        return filmOfScene(context, sceneOfShot(context, shotId).getId());
     }
 }

@@ -45,10 +45,11 @@ class StoryboardApiTests {
         long carId = postForId("/films/" + filmId + "/props", "{\"title\":\"Car\",\"price\":200,\"type\":\"PROP\"}");
         long anaId = postForId("/films/" + filmId + "/cast", "{\"name\":\"Ana\"}");
         long sceneId = postForId("/films/" + filmId + "/scenes", "{\"title\":\"Intro\",\"description\":\"Night\"}");
-        postForId("/scenes/" + sceneId + "/directions", "{\"text\":\"Rain.\"}");
         long wideId = postForId("/scenes/" + sceneId + "/shots", "{\"title\":\"Wide\",\"durationSec\":5}");
-        postForId("/scenes/" + sceneId + "/dialogue", "{\"text\":\"Hello\",\"castMemberId\":" + anaId + "}");
-        postForId("/scenes/" + sceneId + "/shots", "{\"title\":\"Close\",\"durationSec\":3}");
+        long closeId = postForId("/scenes/" + sceneId + "/shots", "{\"title\":\"Close\",\"durationSec\":3}");
+        postForId("/shots/" + wideId + "/directions", "{\"text\":\"Rain.\"}");
+        postForId("/shots/" + wideId + "/dialogue", "{\"text\":\"Hello\",\"castMemberId\":" + anaId + "}");
+        postForId("/shots/" + closeId + "/directions", "{\"text\":\"She smiles.\"}");
         postForId("/shots/" + wideId + "/markers", "{\"x\":1,\"y\":1,\"propId\":" + carId + "}");
 
         mvc.perform(get("/films/" + filmId + "/storyboard"))
@@ -63,7 +64,7 @@ class StoryboardApiTests {
                 .andExpect(jsonPath("$.scenes[0].frames[0].props[0]").value("Car"))
                 .andExpect(jsonPath("$.scenes[0].frames[0].cast[0]").value("Ana"))
                 .andExpect(jsonPath("$.scenes[0].frames[1].number").value(2))
-                .andExpect(jsonPath("$.scenes[0].frames[1].texts").isEmpty());
+                .andExpect(jsonPath("$.scenes[0].frames[1].texts[0].text").value("She smiles."));
     }
 
     @Test

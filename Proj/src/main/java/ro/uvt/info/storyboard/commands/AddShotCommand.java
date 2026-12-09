@@ -1,26 +1,31 @@
 package ro.uvt.info.storyboard.commands;
 
+import ro.uvt.info.storyboard.dto.ShotView;
+import ro.uvt.info.storyboard.dto.TreeMapper;
 import ro.uvt.info.storyboard.errors.BadRequestException;
-import ro.uvt.info.storyboard.model.Shot;
 import ro.uvt.info.storyboard.model.Scene;
-import ro.uvt.info.storyboard.model.StoryElement;
+import ro.uvt.info.storyboard.model.Shot;
 
-public class AddShotCommand extends AddElementCommand {
+public class AddShotCommand implements Command<ShotView> {
 
+    private final Long sceneId;
     private final String title;
     private final int durationSec;
 
     public AddShotCommand(Long sceneId, String title, int durationSec) {
-        super(sceneId);
+        this.sceneId = sceneId;
         this.title = title;
         this.durationSec = durationSec;
     }
 
     @Override
-    protected StoryElement createElement(CommandContext context, Scene scene) {
+    public ShotView execute(CommandContext context) {
+        Scene scene = Lookup.scene(context, sceneId);
         if (durationSec <= 0) {
             throw new BadRequestException("durationSec must be positive");
         }
-        return new Shot(Validation.requireText(title, "title"), durationSec);
+        Shot shot = context.shots().save(new Shot(Validation.requireText(title, "title"), durationSec));
+        scene.add(shot);
+        return TreeMapper.toView(shot);
     }
 }

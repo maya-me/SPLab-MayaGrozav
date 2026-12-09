@@ -7,25 +7,29 @@ import ro.uvt.info.storyboard.persistence.FilmRepository;
 import ro.uvt.info.storyboard.persistence.MarkerRepository;
 import ro.uvt.info.storyboard.persistence.PropRepository;
 import ro.uvt.info.storyboard.persistence.SceneRepository;
-import ro.uvt.info.storyboard.persistence.StoryElementRepository;
+import ro.uvt.info.storyboard.persistence.ShotRepository;
+import ro.uvt.info.storyboard.persistence.ShotTextRepository;
 
 @Component
 public class CommandContext {
 
     private final FilmRepository films;
     private final SceneRepository scenes;
-    private final StoryElementRepository elements;
+    private final ShotRepository shots;
+    private final ShotTextRepository texts;
     private final DialogueLineRepository dialogueLines;
     private final PropRepository props;
     private final CastMemberRepository castMembers;
     private final MarkerRepository markers;
 
-    public CommandContext(FilmRepository films, SceneRepository scenes, StoryElementRepository elements,
+    public CommandContext(FilmRepository films, SceneRepository scenes, ShotRepository shots,
+                          ShotTextRepository texts,
                           DialogueLineRepository dialogueLines, PropRepository props,
                           CastMemberRepository castMembers, MarkerRepository markers) {
         this.films = films;
         this.scenes = scenes;
-        this.elements = elements;
+        this.shots = shots;
+        this.texts = texts;
         this.dialogueLines = dialogueLines;
         this.props = props;
         this.castMembers = castMembers;
@@ -40,8 +44,12 @@ public class CommandContext {
         return scenes;
     }
 
-    public StoryElementRepository elements() {
-        return elements;
+    public ShotRepository shots() {
+        return shots;
+    }
+
+    public ShotTextRepository texts() {
+        return texts;
     }
 
     public DialogueLineRepository dialogueLines() {

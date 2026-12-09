@@ -28,7 +28,7 @@ public class Scene implements StoryNode {
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "scene_id")
     @OrderColumn(name = "position")
-    private List<StoryElement> elements = new ArrayList<>();
+    private List<Shot> shots = new ArrayList<>();
 
     protected Scene() {
     }
@@ -58,16 +58,16 @@ public class Scene implements StoryNode {
         this.description = description;
     }
 
-    public List<StoryElement> getElements() {
-        return Collections.unmodifiableList(elements);
+    public List<Shot> getShots() {
+        return Collections.unmodifiableList(shots);
     }
 
-    public void add(StoryElement element) {
-        elements.add(element);
+    public void add(Shot shot) {
+        shots.add(shot);
     }
 
-    public boolean remove(StoryElement element) {
-        return elements.remove(element);
+    public boolean remove(Shot shot) {
+        return shots.remove(shot);
     }
 
     @Override
@@ -77,14 +77,14 @@ public class Scene implements StoryNode {
 
     @Override
     public List<? extends StoryNode> getChildren() {
-        return getElements();
+        return getShots();
     }
 
     @Override
     public void accept(StoryVisitor visitor) {
         visitor.visitScene(this);
-        for (StoryElement element : elements) {
-            element.accept(visitor);
+        for (Shot shot : shots) {
+            shot.accept(visitor);
         }
     }
 }

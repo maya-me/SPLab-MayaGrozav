@@ -2,10 +2,10 @@ package ro.uvt.info.storyboard.visitors;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import ro.uvt.info.storyboard.dto.FrameText;
 import ro.uvt.info.storyboard.dto.StoryboardFrame;
 import ro.uvt.info.storyboard.dto.StoryboardScene;
 import ro.uvt.info.storyboard.dto.StoryboardView;
+import ro.uvt.info.storyboard.dto.TextView;
 import ro.uvt.info.storyboard.model.CastMember;
 import ro.uvt.info.storyboard.model.DialogueLine;
 import ro.uvt.info.storyboard.model.Film;
@@ -46,6 +46,8 @@ class StoryboardVisitorTests {
         intro = new Scene("Intro", "Night, street");
         wide = new Shot("Wide", 5);
         close = new Shot("Close", 3);
+        intro.add(wide);
+        intro.add(close);
         film.add(intro);
     }
 
@@ -56,48 +58,40 @@ class StoryboardVisitorTests {
     }
 
     private List<String> texts(StoryboardFrame frame) {
-        return frame.texts().stream().map(FrameText::text).toList();
+        return frame.texts().stream().map(TextView::text).toList();
     }
 
     @Test
-    void textGoesUnderThePreviousShot() {
-        intro.add(wide);
-        intro.add(new DialogueLine("Hello", ana));
-        intro.add(close);
-        StoryboardScene scene = storyboard().scenes().get(0);
-        assertEquals(List.of("Hello"), texts(scene.frames().get(0)));
-        assertEquals(List.of(), texts(scene.frames().get(1)));
+    void eachFrameShowsTheTextsOfItsShotInOrder() {
+        wide.addText(new StageDirection("Rain."));
+        wide.addText(new DialogueLine("Hello", ana));
+        close.addText(new StageDirection("She smiles."));
+        List<StoryboardFrame> frames = storyboard().scenes().get(0).frames();
+        assertEquals(List.of("Rain.", "Hello"), texts(frames.get(0)));
+        assertEquals(List.of("She smiles."), texts(frames.get(1)));
     }
 
     @Test
-    void textBeforeFirstShotGoesUnderFirstShot() {
-        intro.add(new StageDirection("Rain."));
-        intro.add(wide);
-        intro.add(new DialogueLine("Hello", ana));
-        intro.add(close);
-        intro.add(new StageDirection("Thunder."));
-        StoryboardScene scene = storyboard().scenes().get(0);
-        assertEquals(List.of("Rain.", "Hello"), texts(scene.frames().get(0)));
-        assertEquals(List.of("Thunder."), texts(scene.frames().get(1)));
-        assertTrue(scene.texts().isEmpty());
+    void textAddedLaterStaysWithItsShot() {
+        close.addText(new StageDirection("She smiles."));
+        wide.addText(new DialogueLine("Added later", ana));
+        List<StoryboardFrame> frames = storyboard().scenes().get(0).frames();
+        assertEquals(List.of("Added later"), texts(frames.get(0)));
+        assertEquals(List.of("She smiles."), texts(frames.get(1)));
     }
 
     @Test
-    void sceneWithoutShotsKeepsItsTexts() {
-        intro.add(new StageDirection("Rain."));
-        intro.add(new DialogueLine("Hello", ana));
-        StoryboardScene scene = storyboard().scenes().get(0);
-        assertTrue(scene.frames().isEmpty());
-        assertEquals(List.of("Rain.", "Hello"), scene.texts().stream().map(FrameText::text).toList());
+    void sceneWithoutShotsHasNoFrames() {
+        film.add(new Scene("Epilog", null));
+        StoryboardScene epilog = storyboard().scenes().get(1);
+        assertEquals("Epilog", epilog.title());
+        assertTrue(epilog.frames().isEmpty());
     }
 
     @Test
     void framesAreNumberedInFilmAndInScene() {
-        intro.add(wide);
-        intro.add(close);
         Scene chase = new Scene("Chase", null);
-        Shot street = new Shot("Street", 10);
-        chase.add(street);
+        chase.add(new Shot("Street", 10));
         film.add(chase);
 
         StoryboardView view = storyboard();
@@ -111,7 +105,6 @@ class StoryboardVisitorTests {
 
     @Test
     void frameHeaderDataIsPresent() {
-        intro.add(wide);
         StoryboardView view = storyboard();
         StoryboardScene scene = view.scenes().get(0);
         StoryboardFrame frame = scene.frames().get(0);
@@ -124,10 +117,9 @@ class StoryboardVisitorTests {
 
     @Test
     void castComesFromMarkersAndDialogueWithoutDuplicates() {
-        intro.add(wide);
-        intro.add(new DialogueLine("Hello", ana));
-        intro.add(new DialogueLine("Hi", mihai));
-        intro.add(new DialogueLine("Bye", ana));
+        wide.addText(new DialogueLine("Hello", ana));
+        wide.addText(new DialogueLine("Hi", mihai));
+        wide.addText(new DialogueLine("Bye", ana));
         wide.addMarker(new Marker(1, 1, null, ana));
         StoryboardFrame frame = storyboard().scenes().get(0).frames().get(0);
         assertEquals(List.of("Ana", "Mihai"), frame.cast());
@@ -137,7 +129,6 @@ class StoryboardVisitorTests {
     void propsShowCountPerShot() {
         Prop lamp = new Prop("Lamp", null, BigDecimal.ONE, PropType.PROP);
         film.addProp(lamp);
-        intro.add(wide);
         wide.addMarker(new Marker(1, 1, car, null));
         wide.addMarker(new Marker(2, 2, car, null));
         wide.addMarker(new Marker(3, 3, lamp, null));
@@ -148,8 +139,6 @@ class StoryboardVisitorTests {
 
     @Test
     void sketchBitsArePassedThrough() {
-        intro.add(wide);
-        intro.add(close);
         String bits = Base64.getEncoder().encodeToString(new byte[1800]);
         wide.setSketch(Sketch.fromBase64(bits));
         List<StoryboardFrame> frames = storyboard().scenes().get(0).frames();
@@ -159,10 +148,9 @@ class StoryboardVisitorTests {
 
     @Test
     void dialogueKeepsSpeakerName() {
-        intro.add(wide);
-        intro.add(new DialogueLine("Hello", ana));
-        intro.add(new DialogueLine("Anyone?"));
-        List<FrameText> frameTexts = storyboard().scenes().get(0).frames().get(0).texts();
+        wide.addText(new DialogueLine("Hello", ana));
+        wide.addText(new DialogueLine("Anyone?"));
+        List<TextView> frameTexts = storyboard().scenes().get(0).frames().get(0).texts();
         assertEquals("Ana", frameTexts.get(0).castMemberName());
         assertEquals("DIALOGUE", frameTexts.get(0).type());
         assertEquals(null, frameTexts.get(1).castMemberName());

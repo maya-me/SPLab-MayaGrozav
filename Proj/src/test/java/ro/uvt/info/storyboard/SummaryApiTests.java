@@ -56,8 +56,8 @@ class SummaryApiTests {
         long anaId = postForId("/films/" + filmId + "/cast", "{\"name\":\"Ana\"}");
 
         long introId = postForId("/films/" + filmId + "/scenes", "{\"title\":\"Intro\"}");
-        postForId("/scenes/" + introId + "/dialogue", "{\"text\":\"Hello\",\"castMemberId\":" + anaId + "}");
         long wideId = postForId("/scenes/" + introId + "/shots", "{\"title\":\"Wide\",\"durationSec\":5}");
+        postForId("/shots/" + wideId + "/dialogue", "{\"text\":\"Hello\",\"castMemberId\":" + anaId + "}");
         postForId("/scenes/" + introId + "/shots", "{\"title\":\"Close\",\"durationSec\":3}");
         postForId("/shots/" + wideId + "/markers", "{\"x\":1,\"y\":1,\"propId\":" + carId + "}");
         postForId("/shots/" + wideId + "/markers", "{\"x\":2,\"y\":2,\"castMemberId\":" + anaId + "}");
@@ -111,7 +111,7 @@ class SummaryApiTests {
     @Test
     void summaryFollowsDeletions() throws Exception {
         buildFilm();
-        mvc.perform(delete("/elements/" + streetShotId)).andExpect(status().isNoContent());
+        mvc.perform(delete("/shots/" + streetShotId)).andExpect(status().isNoContent());
         summary()
                 .andExpect(jsonPath("$.runtime.totalSec").value(8))
                 .andExpect(jsonPath("$.budget.props[0].quantity").value(1))

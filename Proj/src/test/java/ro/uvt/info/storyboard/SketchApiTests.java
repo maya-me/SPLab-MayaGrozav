@@ -147,11 +147,11 @@ class SketchApiTests {
     @Test
     void treeShowsWhetherShotHasSketch() throws Exception {
         long shotId = createShot();
-        mvc.perform(get("/films/" + filmId)).andExpect(jsonPath("$.scenes[0].elements[0].hasSketch").value(false));
+        mvc.perform(get("/films/" + filmId)).andExpect(jsonPath("$.scenes[0].shots[0].hasSketch").value(false));
 
         mvc.perform(put("/shots/" + shotId + "/sketch").contentType(MediaType.APPLICATION_JSON)
                 .content(body(bitsWithBlackCells(1))));
-        mvc.perform(get("/films/" + filmId)).andExpect(jsonPath("$.scenes[0].elements[0].hasSketch").value(true));
+        mvc.perform(get("/films/" + filmId)).andExpect(jsonPath("$.scenes[0].shots[0].hasSketch").value(true));
     }
 
     @Test
@@ -177,12 +177,4 @@ class SketchApiTests {
                 .andExpect(status().isNotFound());
     }
 
-    @Test
-    void sketchOnNonShotElementReturns404() throws Exception {
-        createShot();
-        long directionId = postForId("/scenes/" + sceneId + "/directions", "{\"text\":\"Rain.\"}");
-        mvc.perform(put("/shots/" + directionId + "/sketch").contentType(MediaType.APPLICATION_JSON)
-                        .content(body(bitsWithBlackCells(1))))
-                .andExpect(status().isNotFound());
-    }
 }

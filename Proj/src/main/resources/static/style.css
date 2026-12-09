@@ -427,3 +427,30 @@ canvas.tool-marker {
   background: #fff;
   border-style: dashed;
 }
+
+.elements li.shot {
+  display: block;
+}
+
+.shot-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.shot-texts {
+  list-style: none;
+  margin: 4px 0 0 14px;
+  padding: 0;
+}
+
+.shot-texts li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 2px 0;
+}
+
+.shot .inline {
+  margin: 6px 0 4px 14px;
+}
