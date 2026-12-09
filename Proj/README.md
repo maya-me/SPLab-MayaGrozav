@@ -54,6 +54,7 @@ referită din frunze; nu face parte din arbore.
 | Markere: add / view / delete | `POST /shots/{id}/markers`, `GET /shots/{id}/markers`, `DELETE /markers/{id}` |
 | **Summary** | `GET /films/{id}/summary` |
 | Storyboard (toate cadrele, în ordine) | `GET /films/{id}/storyboard` |
+| Export / import film complet (JSON) | `GET /films/{id}/export`, `POST /films/import` |
 | Actualizări live | `GET /events` (SSE) |
 
 **Summary** conține: durata totală și pe scenă; necesarul și costul fiecărui obiect de
@@ -65,7 +66,7 @@ nefolosită; pentru fiecare personaj, numărul de replici și scenele/cadrele î
 | Pattern | Problema rezolvată | Implementare |
 |---|---|---|
 | Composite | Arborele are noduri eterogene tratate uniform | `StoryNode` (`getLabel`, `getChildren`, `accept`): noduri `Film`, `Scene`, `Shot`; frunze `ShotText` (`StageDirection`, `DialogueLine`), `Sketch`, `Marker` |
-| Visitor | Calcule multiple pe același arbore, fără logică în entități | `StoryVisitor` + `accept()`; `RuntimeVisitor`, `BudgetVisitor` (folosit și de validarea bugetului), `CastVisitor`, `StoryboardVisitor` |
+| Visitor | Calcule multiple pe același arbore, fără logică în entități | `StoryVisitor` + `accept()`; `RuntimeVisitor`, `BudgetVisitor` (folosit și de validarea bugetului), `CastVisitor`, `StoryboardVisitor`, `ExportVisitor` |
 | Command | Toate operațiile trec printr-un singur punct, care deschide tranzacția și declanșează notificările | `AddSceneCommand`, `AddMarkerCommand` etc. + `SyncCommandExecutor` |
 | Chain of Responsibility | Un marker trebuie să respecte reguli independente | `InsideGridValidator` → `BelongsToFilmValidator` → `SingleBackgroundValidator` → `BudgetCapValidator` |
 | Observer | UI-ul și summary-ul reflectă imediat modificările | `StoryboardSubject` notifică `SseObserver` după fiecare comandă care modifică date, abia după commit |
@@ -113,11 +114,18 @@ Pagina se actualizează singură prin SSE când datele se schimbă, fără să �
 Iconițele sunt Material Symbols (Google, licență Apache 2.0), iar fonturile Archivo și Big Shoulders
 Display (licență OFL) sunt incluse în aplicație, deci interfața funcționează și fără internet.
 
+## Film implicit
+
+La pornire, dacă baza de date nu conține niciun film, aplicația importă filmul din
+`src/main/resources/seed/default-film.json` (un export făcut din aplicație). Comportamentul se
+poate opri cu `storyboard.seed.enabled=false`. Testele folosesc o bază separată, în memorie,
+fără filmul implicit.
+
 ## Rulare
 
 - Aplicația: `.\gradlew.bat :Proj:bootRun` (sau `StoryboardStudioApplication` din IntelliJ),
   apoi `http://localhost:8081`.
-- Testele (151, JUnit): `.\gradlew.bat :Proj:test`.
+- Testele (161, JUnit): `.\gradlew.bat :Proj:test`.
 - Consola bazei de date: `http://localhost:8081/h2-console`, JDBC URL
   `jdbc:h2:file:~/h2db/storyboarddb;AUTO_SERVER=TRUE`, user `sa`, fără parolă.
 

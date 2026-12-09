@@ -238,7 +238,36 @@ function renderHome() {
                     film.description ? el('p', {}, film.description) : null,
                     el('p', { class: 'muted' },
                         film.budgetCap === null ? 'Fără plafon de buget' : 'Plafon buget ' + money(film.budgetCap))))),
-            renderFilmForm()));
+            renderFilmForm()),
+        renderImport());
+}
+
+function renderImport() {
+    const input = el('input', {
+        type: 'file',
+        accept: 'application/json,.json',
+        class: 'visually-hidden',
+        id: 'import-file',
+        onchange: event => {
+            const file = event.target.files[0];
+            if (!file) {
+                return;
+            }
+            run(async () => {
+                let data;
+                try {
+                    data = JSON.parse(await file.text());
+                } catch (error) {
+                    throw new ApiError(0, 'Fișierul „' + file.name + '” nu este un export de film valid.');
+                }
+                const film = await api('POST', '/films/import', data);
+                go(filmHash(film.id));
+            });
+        }
+    });
+    return el('div', { class: 'import' },
+        input,
+        el('label', { for: 'import-file', class: 'import-label' }, icon('upload'), 'Importă un film exportat (.json)'));
 }
 
 function renderFilmForm() {
@@ -278,6 +307,13 @@ function renderFilmPage() {
                 el('a', { href: filmHash(board.filmId), class: mode === 'edit' ? 'active' : '' }, icon('edit_note'), 'Editare'),
                 el('a', { href: filmHash(board.filmId, 'storyboard'), class: mode === 'storyboard' ? 'active' : '' },
                     icon('view_carousel'), 'Storyboard')),
+            el('a', {
+                class: 'icon-btn',
+                href: '/films/' + board.filmId + '/export',
+                download: 'film-' + board.filmId + '.json',
+                title: 'Exportă filmul',
+                'aria-label': 'Exportă filmul'
+            }, icon('download')),
             iconButton('delete', 'Șterge filmul', () => {
                 if (confirm('Ștergi filmul „' + board.filmTitle + '” cu tot conținutul?')) {
                     run(async () => {
