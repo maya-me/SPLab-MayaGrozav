@@ -21,4 +21,9 @@ public class GetSketchCommand implements Command<SketchView> {
         }
         return TreeMapper.toView(shotId, shot.getSketch());
     }
+
+    @Override
+    public boolean changesData() {
+        return false;
+    }
 }

@@ -15,4 +15,9 @@ public class GetFilmTreeCommand implements Command<FilmTree> {
     public FilmTree execute(CommandContext context) {
         return TreeMapper.toTree(Lookup.film(context, filmId));
     }
+
+    @Override
+    public boolean changesData() {
+        return false;
+    }
 }

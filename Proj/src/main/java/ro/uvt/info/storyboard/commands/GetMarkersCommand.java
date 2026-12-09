@@ -17,4 +17,9 @@ public class GetMarkersCommand implements Command<List<MarkerView>> {
     public List<MarkerView> execute(CommandContext context) {
         return Lookup.shot(context, shotId).getMarkers().stream().map(TreeMapper::toView).toList();
     }
+
+    @Override
+    public boolean changesData() {
+        return false;
+    }
 }

@@ -15,4 +15,9 @@ public class GetSceneCommand implements Command<SceneTree> {
     public SceneTree execute(CommandContext context) {
         return TreeMapper.toTree(Lookup.scene(context, sceneId));
     }
+
+    @Override
+    public boolean changesData() {
+        return false;
+    }
 }

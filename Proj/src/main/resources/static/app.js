@@ -626,9 +626,56 @@ function renderEditor() {
 window.addEventListener('pointerup', () => {
     if (state.editor && state.editor.stroke) {
         state.editor.stroke = null;
-        render();
+        if (refreshPending) {
+            refreshPending = false;
+            refresh().catch(showError);
+        } else {
+            render();
+        }
     }
 });
+
+let refreshTimer = null;
+let refreshPending = false;
+
+function isBusy() {
+    const active = document.activeElement;
+    const typing = active && active.tagName === 'INPUT' && active.value !== '';
+    const drawing = state.editor && state.editor.stroke;
+    return typing || drawing;
+}
+
+function scheduleRefresh() {
+    if (isBusy()) {
+        refreshPending = true;
+        return;
+    }
+    clearTimeout(refreshTimer);
+    refreshTimer = setTimeout(() => refresh().catch(showError), 150);
+}
+
+document.addEventListener('focusout', () => {
+    setTimeout(() => {
+        if (refreshPending && !isBusy()) {
+            refreshPending = false;
+            refresh().catch(showError);
+        }
+    }, 0);
+});
+
+function connectEvents() {
+    const live = document.getElementById('live');
+    const source = new EventSource('/events');
+    source.onopen = () => {
+        live.textContent = 'live';
+        live.className = 'live on';
+    };
+    source.onerror = () => {
+        live.textContent = 'offline';
+        live.className = 'live off';
+    };
+    source.addEventListener('changed', scheduleRefresh);
+}
 
 window.addEventListener('beforeunload', event => {
     if (state.editor && state.editor.dirty) {
@@ -652,3 +699,4 @@ document.getElementById('film-form').addEventListener('submit', event => {
 });
 
 refresh().catch(showError);
+connectEvents();
