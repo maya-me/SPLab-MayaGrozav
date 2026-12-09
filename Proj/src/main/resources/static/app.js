@@ -4,8 +4,11 @@ const state = {
     film: null,
     props: [],
     cast: [],
-    summary: null
+    summary: null,
+    editor: null
 };
+
+const CELL = 4;
 
 function el(tag, attrs, ...children) {
     const node = document.createElement(tag);
@@ -29,8 +32,9 @@ function el(tag, attrs, ...children) {
 }
 
 class ApiError extends Error {
-    constructor(message, usedIn) {
+    constructor(status, message, usedIn) {
         super(message);
+        this.status = status;
         this.usedIn = usedIn || [];
     }
 }
@@ -48,7 +52,7 @@ async function api(method, url, body) {
     const data = await response.json().catch(() => null);
     if (!response.ok) {
         const message = data && data.error ? data.error : 'Eroare ' + response.status;
-        throw new ApiError(message, data && data.usedIn);
+        throw new ApiError(response.status, message, data && data.usedIn);
     }
     return data;
 }
@@ -103,6 +107,7 @@ async function refresh() {
     }
     if (state.filmId === null) {
         state.film = null;
+        state.editor = null;
     } else {
         const id = state.filmId;
         [state.film, state.props, state.cast, state.summary] = await Promise.all([
@@ -111,6 +116,9 @@ async function refresh() {
             api('GET', '/films/' + id + '/cast'),
             api('GET', '/films/' + id + '/summary')
         ]);
+        if (state.editor && !findShot(state.editor.shotId)) {
+            state.editor = null;
+        }
     }
     render();
 }
@@ -127,8 +135,11 @@ function renderFilmList() {
         el('button', {
             class: film.id === state.filmId ? 'active' : '',
             onclick: () => {
-                state.filmId = film.id;
-                run(async () => {});
+                if (film.id !== state.filmId && confirmDiscard()) {
+                    state.filmId = film.id;
+                    state.editor = null;
+                    run(async () => {});
+                }
             }
         }, film.title))));
 }
@@ -151,6 +162,7 @@ function renderFilm() {
             }, 'Șterge filmul')),
         el('div', { class: 'columns' },
             el('div', { class: 'column' },
+                state.editor ? renderEditor() : null,
                 film.scenes.map((scene, index) => renderScene(scene, index)),
                 renderSceneForm(film)),
             el('div', { class: 'column' },
@@ -213,6 +225,9 @@ function renderElement(element) {
     }
     return el('li', {},
         content,
+        element.type === 'SHOT'
+            ? el('button', { class: 'ghost edit', onclick: () => openEditor(element.id) }, 'Editează')
+            : null,
         el('button', {
             class: 'ghost',
             title: 'Șterge',
@@ -369,6 +384,258 @@ function renderSummary() {
                     el('td', {}, member.scenes.join(', ')))))
             : el('p', { class: 'empty' }, 'Niciun personaj.'));
 }
+
+function findShot(shotId) {
+    if (!state.film) {
+        return null;
+    }
+    for (const scene of state.film.scenes) {
+        for (const element of scene.elements) {
+            if (element.id === shotId && element.type === 'SHOT') {
+                return element;
+            }
+        }
+    }
+    return null;
+}
+
+function confirmDiscard() {
+    return !state.editor || !state.editor.dirty || confirm('Ai modificări nesalvate în schiță. Renunți la ele?');
+}
+
+async function openEditor(shotId) {
+    if (state.editor && state.editor.shotId === shotId) {
+        return;
+    }
+    if (!confirmDiscard()) {
+        return;
+    }
+    const editor = { shotId, bits: Grid.empty(), undo: [], tool: 'brush', size: 1, target: '', dirty: false, stroke: null };
+    state.editor = editor;
+    clearError();
+    try {
+        const sketch = await api('GET', '/shots/' + shotId + '/sketch');
+        editor.bits = Grid.fromBase64(sketch.bits);
+    } catch (error) {
+        if (error.status !== 404) {
+            showError(error);
+        }
+    }
+    render();
+}
+
+function closeEditor() {
+    if (confirmDiscard()) {
+        state.editor = null;
+        render();
+    }
+}
+
+function pushUndo(editor) {
+    editor.undo.push(editor.bits.slice());
+    if (editor.undo.length > 30) {
+        editor.undo.shift();
+    }
+}
+
+function cellAt(canvas, event) {
+    const rect = canvas.getBoundingClientRect();
+    return [
+        Math.floor((event.clientX - rect.left) / rect.width * Grid.WIDTH),
+        Math.floor((event.clientY - rect.top) / rect.height * Grid.HEIGHT)
+    ];
+}
+
+function drawCanvas(canvas, editor, shot) {
+    const context = canvas.getContext('2d');
+    context.fillStyle = '#fff';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.fillStyle = '#111';
+    for (let y = 0; y < Grid.HEIGHT; y++) {
+        for (let x = 0; x < Grid.WIDTH; x++) {
+            if (Grid.get(editor.bits, x, y)) {
+                context.fillRect(x * CELL, y * CELL, CELL, CELL);
+            }
+        }
+    }
+    context.font = '12px system-ui, sans-serif';
+    for (const marker of shot.markers) {
+        const cx = (marker.x + 0.5) * CELL;
+        const cy = (marker.y + 0.5) * CELL;
+        const isCast = marker.castMemberId !== null;
+        context.fillStyle = isCast ? '#2563eb' : '#e67e22';
+        context.beginPath();
+        context.arc(cx, cy, 6, 0, Math.PI * 2);
+        context.fill();
+        const label = isCast ? marker.castMemberName : marker.propTitle;
+        context.fillStyle = 'rgba(255, 255, 255, 0.85)';
+        const width = context.measureText(label).width;
+        context.fillRect(cx + 8, cy - 9, width + 6, 16);
+        context.fillStyle = '#111';
+        context.fillText(label, cx + 11, cy + 3);
+    }
+}
+
+function placeMarker(editor, x, y) {
+    if (!editor.target) {
+        showError(new ApiError(0, 'Alege mai întâi ce marchezi (recuzită sau personaj).'));
+        return;
+    }
+    const [kind, id] = editor.target.split(':');
+    const body = { x, y };
+    body[kind === 'prop' ? 'propId' : 'castMemberId'] = Number(id);
+    run(() => api('POST', '/shots/' + editor.shotId + '/markers', body));
+}
+
+function renderEditor() {
+    const editor = state.editor;
+    const shot = findShot(editor.shotId);
+    const canvas = el('canvas', {
+        id: 'sketch-canvas',
+        width: Grid.WIDTH * CELL,
+        height: Grid.HEIGHT * CELL,
+        class: 'sketch tool-' + editor.tool
+    });
+    drawCanvas(canvas, editor, shot);
+
+    canvas.addEventListener('pointerdown', event => {
+        const [x, y] = cellAt(canvas, event);
+        if (editor.tool === 'marker') {
+            placeMarker(editor, Math.min(Math.max(x, 0), Grid.WIDTH - 1), Math.min(Math.max(y, 0), Grid.HEIGHT - 1));
+            return;
+        }
+        canvas.setPointerCapture(event.pointerId);
+        pushUndo(editor);
+        editor.stroke = [x, y];
+        Grid.paint(editor.bits, x, y, editor.size, editor.tool === 'brush');
+        editor.dirty = true;
+        drawCanvas(canvas, editor, shot);
+    });
+    canvas.addEventListener('pointermove', event => {
+        if (!editor.stroke) {
+            return;
+        }
+        const [x, y] = cellAt(canvas, event);
+        for (const [cx, cy] of Grid.line(editor.stroke[0], editor.stroke[1], x, y)) {
+            Grid.paint(editor.bits, cx, cy, editor.size, editor.tool === 'brush');
+        }
+        editor.stroke = [x, y];
+        drawCanvas(canvas, editor, shot);
+    });
+
+    const toolButton = (tool, label) => el('button', {
+        type: 'button',
+        class: editor.tool === tool ? 'tool active' : 'tool',
+        onclick: () => {
+            editor.tool = tool;
+            render();
+        }
+    }, label);
+
+    const sizeSelect = el('select', {
+        onchange: event => {
+            editor.size = Number(event.target.value);
+        }
+    },
+    el('option', { value: '1', selected: editor.size === 1 }, '1 celulă'),
+    el('option', { value: '3', selected: editor.size === 3 }, '3×3'));
+
+    const targetSelect = el('select', {
+        onchange: event => {
+            editor.target = event.target.value;
+        }
+    },
+    el('option', { value: '' }, '— marchează —'),
+    el('optgroup', { label: 'Recuzită' },
+        state.props.map(prop => el('option', { value: 'prop:' + prop.id, selected: editor.target === 'prop:' + prop.id },
+            prop.title + (prop.type === 'BACKGROUND' ? ' (fundal)' : '')))),
+    el('optgroup', { label: 'Personaje' },
+        state.cast.map(member => el('option', { value: 'cast:' + member.id, selected: editor.target === 'cast:' + member.id },
+            member.name))));
+
+    return el('section', { class: 'card editor' },
+        el('div', { class: 'scene-head' },
+            el('h3', {}, 'Editor cadru: ' + shot.title),
+            el('button', { class: 'ghost', title: 'Închide', onclick: closeEditor }, '✕')),
+        el('div', { class: 'toolbar' },
+            toolButton('brush', 'Pensulă'),
+            toolButton('eraser', 'Radieră'),
+            toolButton('marker', 'Marker'),
+            editor.tool === 'marker' ? targetSelect : sizeSelect,
+            el('button', {
+                type: 'button',
+                class: 'secondary',
+                disabled: editor.undo.length === 0,
+                onclick: () => {
+                    editor.bits = editor.undo.pop();
+                    editor.dirty = true;
+                    render();
+                }
+            }, 'Anulează'),
+            el('button', {
+                type: 'button',
+                class: 'secondary',
+                onclick: () => {
+                    pushUndo(editor);
+                    editor.bits = Grid.empty();
+                    editor.dirty = true;
+                    render();
+                }
+            }, 'Golește'),
+            el('button', {
+                type: 'button',
+                id: 'save-sketch',
+                onclick: () => run(async () => {
+                    await api('PUT', '/shots/' + editor.shotId + '/sketch', { bits: Grid.toBase64(editor.bits) });
+                    editor.dirty = false;
+                })
+            }, 'Salvează'),
+            shot.hasSketch
+                ? el('button', {
+                    type: 'button',
+                    class: 'danger',
+                    onclick: () => {
+                        if (confirm('Ștergi schița salvată a cadrului?')) {
+                            run(async () => {
+                                await api('DELETE', '/shots/' + editor.shotId + '/sketch');
+                                editor.bits = Grid.empty();
+                                editor.undo = [];
+                                editor.dirty = false;
+                            });
+                        }
+                    }
+                }, 'Șterge schița')
+                : null,
+            el('span', { id: 'sketch-status', class: editor.dirty ? 'status dirty' : 'status' },
+                (editor.dirty ? 'nesalvat' : 'salvat') + ' · ' + Grid.blackCount(editor.bits) + ' celule')),
+        canvas,
+        el('h4', {}, 'Markere'),
+        shot.markers.length
+            ? el('table', {}, shot.markers.map(marker => el('tr', {},
+                el('td', {}, marker.castMemberId !== null ? marker.castMemberName : marker.propTitle),
+                el('td', { class: 'muted' }, marker.castMemberId !== null ? 'personaj' : 'recuzită'),
+                el('td', { class: 'num' }, '(' + marker.x + ', ' + marker.y + ')'),
+                el('td', { class: 'num' }, el('button', {
+                    class: 'ghost',
+                    title: 'Șterge markerul',
+                    onclick: () => run(() => api('DELETE', '/markers/' + marker.id))
+                }, '✕')))))
+            : el('p', { class: 'empty' }, 'Niciun marker. Alege „Marker”, apoi ce marchezi, și dă click pe desen.'));
+}
+
+window.addEventListener('pointerup', () => {
+    if (state.editor && state.editor.stroke) {
+        state.editor.stroke = null;
+        render();
+    }
+});
+
+window.addEventListener('beforeunload', event => {
+    if (state.editor && state.editor.dirty) {
+        event.preventDefault();
+        event.returnValue = '';
+    }
+});
 
 document.getElementById('film-form').addEventListener('submit', event => {
     event.preventDefault();
