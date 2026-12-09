@@ -234,7 +234,7 @@ function renderFrame(board, scene, frame) {
 function renderEmptyScene(scene) {
     return el('article', { class: 'sb-frame sb-empty' },
         el('div', { class: 'sb-title' }, 'Scenă fără cadre'),
-        scene.texts.length ? renderFrameTexts(scene.texts) : el('p', { class: 'empty' }, 'Nimic de afișat.'));
+        el('p', { class: 'empty' }, 'Adaugă cadre în modul Editare.'));
 }
 
 function renderFrameTexts(texts) {
@@ -277,76 +277,87 @@ function renderScene(scene, index) {
                 }
             }, '✕')),
         scene.description ? el('div', { class: 'muted' }, scene.description) : null,
-        scene.elements.length
-            ? el('ol', { class: 'elements' }, scene.elements.map(renderElement))
-            : el('p', { class: 'empty' }, 'Scena e goală.'),
-        renderElementForm(scene));
+        scene.shots.length
+            ? el('ol', { class: 'elements' }, scene.shots.map(renderShot))
+            : el('p', { class: 'empty' }, 'Scena nu are cadre.'),
+        renderShotForm(scene));
 }
 
-function renderElement(element) {
-    let content;
-    if (element.type === 'DIRECTION') {
-        content = el('span', { class: 'el-direction' }, element.text);
-    } else if (element.type === 'DIALOGUE') {
-        content = el('span', {},
-            element.castMemberName ? el('strong', {}, element.castMemberName + ': ') : null,
-            '„' + element.text + '”');
-    } else {
-        content = el('span', { class: 'el-shot' },
-            'Cadru: ' + element.title,
-            el('span', { class: 'tag' }, element.durationSec + 's'),
-            el('span', { class: 'tag' }, element.hasSketch ? 'schiță' : 'fără schiță'),
-            el('span', { class: 'tag' }, element.markers.length + ' markere'));
-    }
+function renderShot(shot) {
+    return el('li', { class: 'shot' },
+        el('div', { class: 'shot-head' },
+            el('span', { class: 'el-shot' },
+                'Cadru: ' + shot.title,
+                el('span', { class: 'tag' }, shot.durationSec + 's'),
+                el('span', { class: 'tag' }, shot.hasSketch ? 'schiță' : 'fără schiță'),
+                el('span', { class: 'tag' }, shot.markers.length + ' markere')),
+            el('button', { class: 'ghost edit', onclick: () => openEditor(shot.id) }, 'Editează'),
+            el('button', {
+                class: 'ghost',
+                title: 'Șterge cadrul',
+                onclick: () => {
+                    if (confirm('Ștergi cadrul „' + shot.title + '” cu textele lui?')) {
+                        run(() => api('DELETE', '/shots/' + shot.id));
+                    }
+                }
+            }, '✕')),
+        shot.texts.length
+            ? el('ul', { class: 'shot-texts' }, shot.texts.map(renderText))
+            : null,
+        renderTextForm(shot));
+}
+
+function renderText(text) {
+    const content = text.type === 'DIRECTION'
+        ? el('span', { class: 'el-direction' }, text.text)
+        : el('span', {}, text.castMemberName ? el('strong', {}, text.castMemberName + ': ') : null, '„' + text.text + '”');
     return el('li', {},
         content,
-        element.type === 'SHOT'
-            ? el('button', { class: 'ghost edit', onclick: () => openEditor(element.id) }, 'Editează')
-            : null,
         el('button', {
             class: 'ghost',
             title: 'Șterge',
-            onclick: () => run(() => api('DELETE', '/elements/' + element.id))
+            onclick: () => run(() => api('DELETE', '/texts/' + text.id))
         }, '✕'));
 }
 
-function renderElementForm(scene) {
+function renderTextForm(shot) {
     const kind = el('select', { name: 'kind' },
         el('option', { value: 'directions' }, 'Indicație'),
-        el('option', { value: 'dialogue' }, 'Replică'),
-        el('option', { value: 'shots' }, 'Cadru'));
-    const text = el('input', { name: 'text', placeholder: 'Text' });
-    const castSelect = el('select', { name: 'castMemberId' },
+        el('option', { value: 'dialogue' }, 'Replică'));
+    const castSelect = el('select', { name: 'castMemberId', hidden: true },
         el('option', { value: '' }, '(fără personaj)'),
         state.cast.map(member => el('option', { value: member.id }, member.name)));
-    const title = el('input', { name: 'title', placeholder: 'Titlu cadru' });
-    const seconds = el('input', { name: 'durationSec', type: 'number', min: '1', placeholder: 'Secunde' });
-
-    function updateFields() {
-        text.hidden = kind.value === 'shots';
+    kind.addEventListener('change', () => {
         castSelect.hidden = kind.value !== 'dialogue';
-        title.hidden = kind.value !== 'shots';
-        seconds.hidden = kind.value !== 'shots';
-    }
-    kind.addEventListener('change', updateFields);
-    updateFields();
-
+    });
     return el('form', {
         class: 'inline',
         onsubmit: event => {
             event.preventDefault();
             const values = formValues(event.target);
-            let body;
-            if (values.kind === 'shots') {
-                body = { title: values.title, durationSec: optionalNumber(values.durationSec) || 0 };
-            } else if (values.kind === 'dialogue') {
-                body = { text: values.text, castMemberId: optionalNumber(values.castMemberId) };
-            } else {
-                body = { text: values.text };
-            }
-            run(() => api('POST', '/scenes/' + scene.id + '/' + values.kind, body));
+            const body = values.kind === 'dialogue'
+                ? { text: values.text, castMemberId: optionalNumber(values.castMemberId) }
+                : { text: values.text };
+            run(() => api('POST', '/shots/' + shot.id + '/' + values.kind, body));
         }
-    }, kind, text, castSelect, title, seconds, el('button', { type: 'submit' }, 'Adaugă'));
+    }, kind, castSelect, el('input', { name: 'text', placeholder: 'Text' }), el('button', { type: 'submit' }, 'Adaugă'));
+}
+
+function renderShotForm(scene) {
+    return el('form', {
+        class: 'inline',
+        onsubmit: event => {
+            event.preventDefault();
+            const values = formValues(event.target);
+            run(() => api('POST', '/scenes/' + scene.id + '/shots', {
+                title: values.title,
+                durationSec: optionalNumber(values.durationSec) || 0
+            }));
+        }
+    },
+    el('input', { name: 'title', placeholder: 'Titlu cadru nou' }),
+    el('input', { name: 'durationSec', type: 'number', min: '1', placeholder: 'Secunde' }),
+    el('button', { type: 'submit' }, 'Adaugă cadru'));
 }
 
 function renderProps(film) {
@@ -465,9 +476,9 @@ function findShot(shotId) {
         return null;
     }
     for (const scene of state.film.scenes) {
-        for (const element of scene.elements) {
-            if (element.id === shotId && element.type === 'SHOT') {
-                return element;
+        for (const shot of scene.shots) {
+            if (shot.id === shotId) {
+                return shot;
             }
         }
     }

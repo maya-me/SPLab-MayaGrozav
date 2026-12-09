@@ -6,7 +6,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 
 @Entity
-public class DialogueLine extends StoryElement {
+public class DialogueLine extends ShotText {
 
     @Column(length = 2000)
     private String text;
@@ -27,6 +27,7 @@ public class DialogueLine extends StoryElement {
         this.castMember = castMember;
     }
 
+    @Override
     public String getText() {
         return text;
     }

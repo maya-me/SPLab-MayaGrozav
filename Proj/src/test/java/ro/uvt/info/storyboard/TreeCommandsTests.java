@@ -11,15 +11,16 @@ import ro.uvt.info.storyboard.commands.AddSceneCommand;
 import ro.uvt.info.storyboard.commands.AddShotCommand;
 import ro.uvt.info.storyboard.commands.AddStageDirectionCommand;
 import ro.uvt.info.storyboard.commands.CreateFilmCommand;
-import ro.uvt.info.storyboard.commands.DeleteElementCommand;
 import ro.uvt.info.storyboard.commands.DeleteSceneCommand;
+import ro.uvt.info.storyboard.commands.DeleteShotCommand;
+import ro.uvt.info.storyboard.commands.DeleteTextCommand;
 import ro.uvt.info.storyboard.commands.GetFilmTreeCommand;
-import ro.uvt.info.storyboard.dto.ElementView;
 import ro.uvt.info.storyboard.dto.FilmInfo;
 import ro.uvt.info.storyboard.dto.FilmRequest;
-import ro.uvt.info.storyboard.dto.FilmTree;
 import ro.uvt.info.storyboard.dto.SceneRequest;
 import ro.uvt.info.storyboard.dto.SceneTree;
+import ro.uvt.info.storyboard.dto.ShotView;
+import ro.uvt.info.storyboard.dto.TextView;
 import ro.uvt.info.storyboard.errors.BadRequestException;
 import ro.uvt.info.storyboard.errors.NotFoundException;
 import ro.uvt.info.storyboard.executors.CommandExecutor;
@@ -42,38 +43,67 @@ class TreeCommandsTests {
 
     private Long filmId;
     private Long sceneId;
-    private ElementView dialogue;
+    private Long wideId;
+    private TextView dialogue;
 
     private void buildSampleTree() {
         FilmInfo film = executor.execute(new CreateFilmCommand(new FilmRequest("Film", null, null)));
         SceneTree scene = executor.execute(new AddSceneCommand(film.id(), new SceneRequest("Intro", null)));
-        executor.execute(new AddStageDirectionCommand(scene.id(), "Night."));
-        dialogue = executor.execute(new AddDialogueLineCommand(scene.id(), "Hello"));
-        executor.execute(new AddShotCommand(scene.id(), "Wide", 4));
+        ShotView wide = executor.execute(new AddShotCommand(scene.id(), "Wide", 4));
+        executor.execute(new AddShotCommand(scene.id(), "Close", 2));
+        executor.execute(new AddStageDirectionCommand(wide.id(), "Night."));
+        dialogue = executor.execute(new AddDialogueLineCommand(wide.id(), "Hello"));
+        executor.execute(new AddStageDirectionCommand(wide.id(), "Thunder."));
         filmId = film.id();
         sceneId = scene.id();
+        wideId = wide.id();
         entityManager.flush();
         entityManager.clear();
     }
 
-    private List<String> elementTypes() {
-        FilmTree tree = executor.execute(new GetFilmTreeCommand(filmId));
-        return tree.scenes().get(0).elements().stream().map(ElementView::type).toList();
+    private List<ShotView> shots() {
+        return executor.execute(new GetFilmTreeCommand(filmId)).scenes().get(0).shots();
+    }
+
+    private List<String> wideTexts() {
+        return shots().get(0).texts().stream().map(TextView::text).toList();
     }
 
     @Test
-    void addedElementsKeepTheirOrder() {
+    void shotsAndTextsKeepTheirOrder() {
         buildSampleTree();
-        assertEquals(List.of("DIRECTION", "DIALOGUE", "SHOT"), elementTypes());
+        assertEquals(List.of("Wide", "Close"), shots().stream().map(ShotView::title).toList());
+        assertEquals(List.of("Night.", "Hello", "Thunder."), wideTexts());
+        assertEquals(List.of("DIRECTION", "DIALOGUE", "DIRECTION"),
+                shots().get(0).texts().stream().map(TextView::type).toList());
     }
 
     @Test
-    void deletingMiddleElementLeavesNoGap() {
+    void textCanBeAddedLaterToAnEarlierShot() {
         buildSampleTree();
-        executor.execute(new DeleteElementCommand(dialogue.id()));
+        executor.execute(new AddDialogueLineCommand(wideId, "Later line"));
         entityManager.flush();
         entityManager.clear();
-        assertEquals(List.of("DIRECTION", "SHOT"), elementTypes());
+        assertEquals(List.of("Night.", "Hello", "Thunder.", "Later line"), wideTexts());
+        assertTrue(shots().get(1).texts().isEmpty());
+    }
+
+    @Test
+    void deletingMiddleTextLeavesNoGap() {
+        buildSampleTree();
+        executor.execute(new DeleteTextCommand(dialogue.id()));
+        entityManager.flush();
+        entityManager.clear();
+        assertEquals(List.of("Night.", "Thunder."), wideTexts());
+    }
+
+    @Test
+    void deletingShotDeletesItsTexts() {
+        buildSampleTree();
+        executor.execute(new DeleteShotCommand(wideId));
+        entityManager.flush();
+        entityManager.clear();
+        assertEquals(List.of("Close"), shots().stream().map(ShotView::title).toList());
     }
 
     @Test

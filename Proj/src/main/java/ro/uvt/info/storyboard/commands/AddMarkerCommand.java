@@ -8,7 +8,6 @@ import ro.uvt.info.storyboard.model.CastMember;
 import ro.uvt.info.storyboard.model.Film;
 import ro.uvt.info.storyboard.model.Marker;
 import ro.uvt.info.storyboard.model.Prop;
-import ro.uvt.info.storyboard.model.Scene;
 import ro.uvt.info.storyboard.model.Shot;
 import ro.uvt.info.storyboard.validation.MarkerPlacement;
 import ro.uvt.info.storyboard.validation.MarkerValidator;
@@ -32,8 +31,7 @@ public class AddMarkerCommand implements Command<MarkerView> {
         if ((request.propId() == null) == (request.castMemberId() == null)) {
             throw new BadRequestException("exactly one of propId or castMemberId must be set");
         }
-        Scene scene = context.scenes().findByElementId(shotId).orElseThrow();
-        Film film = Lookup.filmOfScene(context, scene.getId());
+        Film film = Lookup.filmOfShot(context, shotId);
         Prop prop = request.propId() == null ? null : Lookup.prop(context, request.propId());
         CastMember member = request.castMemberId() == null ? null : Lookup.castMember(context, request.castMemberId());
 

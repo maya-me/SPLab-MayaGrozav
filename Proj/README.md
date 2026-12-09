@@ -15,8 +15,8 @@ Aplicație pentru planificarea unui film scurt: scenariul se organizează ca arb
   Personajele (`CastMember`) au doar nume. Catalogul conține doar informații, fără desene.
 - **Markere.** Pe schița unui cadru se plasează markere într-o celulă, fiecare indicând
   un obiect de recuzită sau un personaj care apare în cadru.
-- **Scena** conține, în ordine: indicații scenice, replici de dialog (opțional atribuite unui
-  personaj) și cadre.
+- **Scena** conține cadre, în ordine. **Fiecare cadru** își are propriile indicații scenice și
+  replici (opțional atribuite unui personaj), adăugate oricând, plus schița și markerele.
 - **Buget.** Pentru fiecare obiect, numărul de exemplare necesare este maximul de markere
   ale acelui obiect într-un singur cadru; costul = maxim × preț (cost de achiziție, plătit o dată).
   Ex.: mașină 200 RON, 1 marker în cadrul 1, 2 în cadrul 2 → 2 × 200 = 400 RON.
@@ -25,10 +25,10 @@ Aplicație pentru planificarea unui film scurt: scenariul se organizează ca arb
 
 ```
 Film
-└── Scene
-    ├── StageDirection     (text)
-    ├── DialogueLine       (text, personaj opțional din catalog)
+└── Scene                  (titlu, descriere)
     └── Shot               (titlu, durată în secunde)
+        ├── StageDirection (text)
+        ├── DialogueLine   (text, personaj opțional din catalog)
         ├── Sketch         (grilă 160×90, biți)
         └── Marker         (x, y în celule → Prop sau CastMember)
 
@@ -46,7 +46,8 @@ referită din frunze; nu face parte din arbore.
 |---|---|
 | Film: add / view / delete | `POST /films`, `GET /films`, `GET /films/{id}` (arbore complet), `DELETE /films/{id}` |
 | Scenă: add / view / delete | `POST /films/{id}/scenes`, `GET /scenes/{id}`, `DELETE /scenes/{id}` |
-| Elemente scenă: add / delete | `POST /scenes/{id}/directions`, `/dialogue`, `/shots`; `DELETE /elements/{id}` |
+| Cadru: add / view / delete | `POST /scenes/{id}/shots`, `GET /shots/{id}`, `DELETE /shots/{id}` |
+| Texte cadru: add / delete | `POST /shots/{id}/directions`, `POST /shots/{id}/dialogue`, `DELETE /texts/{id}` |
 | Schiță cadru: salvare / view / ștergere | `PUT /shots/{id}/sketch`, `GET /shots/{id}/sketch`, `DELETE /shots/{id}/sketch` |
 | Recuzită: add / view / delete | `POST /films/{id}/props`, `GET /films/{id}/props`, `DELETE /props/{id}` |
 | Personaje: add / view / delete | `POST /films/{id}/cast`, `GET /films/{id}/cast`, `DELETE /cast/{id}` |
@@ -63,18 +64,18 @@ nefolosită; pentru fiecare personaj, numărul de replici și scenele/cadrele î
 
 | Pattern | Problema rezolvată | Implementare |
 |---|---|---|
-| Composite | Arborele are noduri eterogene tratate uniform | `StoryNode` (`getLabel`, `getChildren`, `accept`): noduri `Film`, `Scene`, `Shot`; frunze `StageDirection`, `DialogueLine`, `Sketch`, `Marker` |
+| Composite | Arborele are noduri eterogene tratate uniform | `StoryNode` (`getLabel`, `getChildren`, `accept`): noduri `Film`, `Scene`, `Shot`; frunze `ShotText` (`StageDirection`, `DialogueLine`), `Sketch`, `Marker` |
 | Visitor | Calcule multiple pe același arbore, fără logică în entități | `StoryVisitor` + `accept()`; `RuntimeVisitor`, `BudgetVisitor` (folosit și de validarea bugetului), `CastVisitor`, `StoryboardVisitor` |
 | Command | Toate operațiile trec printr-un singur punct, care deschide tranzacția și declanșează notificările | `AddSceneCommand`, `AddMarkerCommand` etc. + `SyncCommandExecutor` |
 | Chain of Responsibility | Un marker trebuie să respecte reguli independente | `InsideGridValidator` → `BelongsToFilmValidator` → `SingleBackgroundValidator` → `BudgetCapValidator` |
 | Observer | UI-ul și summary-ul reflectă imediat modificările | `StoryboardSubject` notifică `SseObserver` după fiecare comandă care modifică date, abia după commit |
-| Template Method (secundar) | Adăugarea oricărui element în scenă are aceiași pași | `AddElementCommand` cu `createElement()` implementat de cele trei subclase |
+| Template Method (secundar) | Adăugarea oricărui text într-un cadru are aceiași pași | `AddTextCommand` cu `createText()` implementat de subclasele pentru indicație și replică |
 
 ## Decizii și cazuri limită
 
 - Rezoluția grilei este fixă (160×90) și nu se poate schimba.
 - Ștergerea în arbore se face în cascadă în jos: filmul își șterge scenele și catalogul,
-  scena își șterge elementele, cadrul își șterge schița și markerele.
+  scena își șterge cadrele, cadrul își șterge textele, schița și markerele.
 - Ștergerea unui `Prop` / `CastMember` folosit în markere sau replici este refuzată
   (HTTP 409, cu lista locurilor unde e folosit); nu se face ștergere în cascadă.
 - Un marker care ar depăși plafonul de buget (`budgetCap`, opțional, pe film) este refuzat.
@@ -84,9 +85,8 @@ nefolosită; pentru fiecare personaj, numărul de replici și scenele/cadrele î
 - Validări (HTTP 400): titluri și texte nevide, durata cadrului > 0, preț ≥ 0, plafon ≥ 0,
   schița exact 160×90 celule; resursele inexistente dau HTTP 404.
 - Markerele sunt independente de schiță: redesenarea schiței nu le mută.
-- În storyboard, o indicație sau replică apare sub cadrul de dinaintea ei din scenă; textele de
-  dinaintea primului cadru apar sub primul cadru. O scenă fără cadre își afișează textele separat.
-  Consecință: dacă un cadru e șters, textele de după el apar sub cadrul anterior.
+- Indicațiile și replicile aparțin cadrului: ștergerea cadrului le șterge și pe ele. Ce privește
+  toată scena se scrie în descrierea scenei.
 - Desenul umple celulele dintre două poziții consecutive ale mouse-ului (Bresenham),
   ca liniile trase rapid să nu aibă goluri.
 
@@ -109,7 +109,7 @@ singură prin SSE când datele se schimbă.
 
 - Aplicația: `.\gradlew.bat :Proj:bootRun` (sau `StoryboardStudioApplication` din IntelliJ),
   apoi `http://localhost:8081`.
-- Testele (145, JUnit): `.\gradlew.bat :Proj:test`.
+- Testele (149, JUnit): `.\gradlew.bat :Proj:test`.
 - Consola bazei de date: `http://localhost:8081/h2-console`, JDBC URL
   `jdbc:h2:file:~/h2db/storyboarddb;AUTO_SERVER=TRUE`, user `sa`, fără parolă.
 

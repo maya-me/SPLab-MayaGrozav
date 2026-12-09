@@ -10,7 +10,7 @@ import java.util.List;
 
 @Entity
 @Inheritance(strategy = InheritanceType.JOINED)
-public abstract class StoryElement implements StoryNode {
+public abstract class ShotText implements StoryNode {
 
     @Id
     @GeneratedValue
@@ -19,6 +19,8 @@ public abstract class StoryElement implements StoryNode {
     public Long getId() {
         return id;
     }
+
+    public abstract String getText();
 
     @Override
     public List<? extends StoryNode> getChildren() {

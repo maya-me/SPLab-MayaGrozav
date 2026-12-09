@@ -52,16 +52,16 @@ class SummaryVisitorTests {
         film.addCastMember(mihai);
 
         intro = new Scene("Intro", null);
-        intro.add(new StageDirection("Night."));
-        intro.add(new DialogueLine("Hello", ana));
         wide = new Shot("Wide", 5);
+        wide.addText(new StageDirection("Night."));
+        wide.addText(new DialogueLine("Hello", ana));
         close = new Shot("Close", 3);
         intro.add(wide);
         intro.add(close);
 
         chase = new Scene("Chase", null);
-        chase.add(new DialogueLine("Run!", ana));
         street = new Shot("Street", 10);
+        street.addText(new DialogueLine("Run!", ana));
         chase.add(street);
 
         film.add(intro);
@@ -114,8 +114,8 @@ class SummaryVisitorTests {
                 visited.add("marker");
             }
         });
-        assertEquals(List.of("film", "scene Intro", "direction", "line Hello", "shot Wide", "sketch", "marker",
-                "marker", "shot Close", "scene Chase", "line Run!", "shot Street", "marker", "marker", "marker"),
+        assertEquals(List.of("film", "scene Intro", "shot Wide", "direction", "line Hello", "sketch", "marker",
+                "marker", "shot Close", "scene Chase", "shot Street", "line Run!", "marker", "marker", "marker"),
                 visited);
     }
 

@@ -11,6 +11,6 @@ import java.util.Optional;
 @Repository
 public interface SceneRepository extends JpaRepository<Scene, Long> {
 
-    @Query("select s from Scene s join s.elements e where e.id = :elementId")
-    Optional<Scene> findByElementId(@Param("elementId") Long elementId);
+    @Query("select s from Scene s join s.shots sh where sh.id = :shotId")
+    Optional<Scene> findByShotId(@Param("shotId") Long shotId);
 }

@@ -52,6 +52,7 @@ public class CastVisitor implements StoryVisitor {
         if (line.getCastMember() != null) {
             Tally tally = tallyOf(line.getCastMember());
             tally.lines++;
+            tally.shots.add(currentShot);
             tally.scenes.add(currentScene);
         }
     }

@@ -49,6 +49,10 @@ class ApiTests {
         return postForId("/films/" + filmId + "/scenes", "{\"title\":\"Intro\",\"description\":\"Night\"}");
     }
 
+    private long createShot(long sceneId, String title) throws Exception {
+        return postForId("/scenes/" + sceneId + "/shots", "{\"title\":\"" + title + "\",\"durationSec\":5}");
+    }
+
     @Test
     void createFilmReturnsId() throws Exception {
         createFilm();
@@ -60,9 +64,22 @@ class ApiTests {
     }
 
     @Test
-    void addDirectionReturnsIdTypeAndText() throws Exception {
+    void addShotReturnsIdTitleAndDuration() throws Exception {
         long sceneId = createScene(createFilm());
-        mvc.perform(post("/scenes/" + sceneId + "/directions")
+        mvc.perform(post("/scenes/" + sceneId + "/shots")
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"title\":\"Wide\",\"durationSec\":5}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").isNumber())
+                .andExpect(jsonPath("$.title").value("Wide"))
+                .andExpect(jsonPath("$.durationSec").value(5))
+                .andExpect(jsonPath("$.hasSketch").value(false))
+                .andExpect(jsonPath("$.texts").isEmpty());
+    }
+
+    @Test
+    void addDirectionToShotReturnsIdTypeAndText() throws Exception {
+        long shotId = createShot(createScene(createFilm()), "Wide");
+        mvc.perform(post("/shots/" + shotId + "/directions")
                         .contentType(MediaType.APPLICATION_JSON).content("{\"text\":\"Rain.\"}"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").isNumber())
@@ -71,53 +88,55 @@ class ApiTests {
     }
 
     @Test
-    void addDialogueReturnsIdTypeAndText() throws Exception {
-        long sceneId = createScene(createFilm());
-        mvc.perform(post("/scenes/" + sceneId + "/dialogue")
+    void addDialogueToShotReturnsIdTypeAndText() throws Exception {
+        long shotId = createShot(createScene(createFilm()), "Wide");
+        mvc.perform(post("/shots/" + shotId + "/dialogue")
                         .contentType(MediaType.APPLICATION_JSON).content("{\"text\":\"Hello\"}"))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.id").isNumber())
                 .andExpect(jsonPath("$.type").value("DIALOGUE"))
                 .andExpect(jsonPath("$.text").value("Hello"));
     }
 
     @Test
-    void addShotReturnsIdTypeAndDuration() throws Exception {
-        long sceneId = createScene(createFilm());
-        mvc.perform(post("/scenes/" + sceneId + "/shots")
-                        .contentType(MediaType.APPLICATION_JSON).content("{\"title\":\"Wide\",\"durationSec\":5}"))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.id").isNumber())
-                .andExpect(jsonPath("$.type").value("SHOT"))
-                .andExpect(jsonPath("$.durationSec").value(5));
-    }
-
-    @Test
-    void filmTreeListsElementsInOrder() throws Exception {
+    void filmTreeShowsShotsWithTheirTextsInOrder() throws Exception {
         long filmId = createFilm();
         long sceneId = createScene(filmId);
-        postForId("/scenes/" + sceneId + "/directions", "{\"text\":\"Rain.\"}");
-        postForId("/scenes/" + sceneId + "/dialogue", "{\"text\":\"Hello\"}");
-        postForId("/scenes/" + sceneId + "/shots", "{\"title\":\"Wide\",\"durationSec\":5}");
+        long wideId = createShot(sceneId, "Wide");
+        createShot(sceneId, "Close");
+        postForId("/shots/" + wideId + "/directions", "{\"text\":\"Rain.\"}");
+        postForId("/shots/" + wideId + "/dialogue", "{\"text\":\"Hello\"}");
 
         mvc.perform(get("/films/" + filmId))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.title").value("Film"))
                 .andExpect(jsonPath("$.scenes[0].title").value("Intro"))
-                .andExpect(jsonPath("$.scenes[0].elements[0].type").value("DIRECTION"))
-                .andExpect(jsonPath("$.scenes[0].elements[1].type").value("DIALOGUE"))
-                .andExpect(jsonPath("$.scenes[0].elements[2].type").value("SHOT"));
+                .andExpect(jsonPath("$.scenes[0].shots[0].title").value("Wide"))
+                .andExpect(jsonPath("$.scenes[0].shots[1].title").value("Close"))
+                .andExpect(jsonPath("$.scenes[0].shots[0].texts[0].type").value("DIRECTION"))
+                .andExpect(jsonPath("$.scenes[0].shots[0].texts[1].type").value("DIALOGUE"))
+                .andExpect(jsonPath("$.scenes[0].shots[1].texts").isEmpty());
     }
 
     @Test
-    void getSceneReturnsItsElements() throws Exception {
+    void getShotReturnsItsTexts() throws Exception {
+        long shotId = createShot(createScene(createFilm()), "Wide");
+        postForId("/shots/" + shotId + "/directions", "{\"text\":\"Rain.\"}");
+
+        mvc.perform(get("/shots/" + shotId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(shotId))
+                .andExpect(jsonPath("$.texts.length()").value(1));
+    }
+
+    @Test
+    void getSceneReturnsItsShots() throws Exception {
         long sceneId = createScene(createFilm());
-        postForId("/scenes/" + sceneId + "/directions", "{\"text\":\"Rain.\"}");
+        createShot(sceneId, "Wide");
 
         mvc.perform(get("/scenes/" + sceneId))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(sceneId))
-                .andExpect(jsonPath("$.elements.length()").value(1));
+                .andExpect(jsonPath("$.shots.length()").value(1));
     }
 
     @Test
@@ -129,16 +148,26 @@ class ApiTests {
     }
 
     @Test
-    void deleteElementRemovesItFromTree() throws Exception {
+    void deleteTextRemovesItFromShot() throws Exception {
+        long shotId = createShot(createScene(createFilm()), "Wide");
+        postForId("/shots/" + shotId + "/directions", "{\"text\":\"Rain.\"}");
+        long lineId = postForId("/shots/" + shotId + "/dialogue", "{\"text\":\"Hello\"}");
+
+        mvc.perform(delete("/texts/" + lineId)).andExpect(status().isNoContent());
+        mvc.perform(get("/shots/" + shotId))
+                .andExpect(jsonPath("$.texts.length()").value(1))
+                .andExpect(jsonPath("$.texts[0].type").value("DIRECTION"));
+    }
+
+    @Test
+    void deleteShotRemovesItFromScene() throws Exception {
         long filmId = createFilm();
         long sceneId = createScene(filmId);
-        postForId("/scenes/" + sceneId + "/directions", "{\"text\":\"Rain.\"}");
-        long lineId = postForId("/scenes/" + sceneId + "/dialogue", "{\"text\":\"Hello\"}");
+        long shotId = createShot(sceneId, "Wide");
+        postForId("/shots/" + shotId + "/dialogue", "{\"text\":\"Hello\"}");
 
-        mvc.perform(delete("/elements/" + lineId)).andExpect(status().isNoContent());
-        mvc.perform(get("/films/" + filmId))
-                .andExpect(jsonPath("$.scenes[0].elements.length()").value(1))
-                .andExpect(jsonPath("$.scenes[0].elements[0].type").value("DIRECTION"));
+        mvc.perform(delete("/shots/" + shotId)).andExpect(status().isNoContent());
+        mvc.perform(get("/films/" + filmId)).andExpect(jsonPath("$.scenes[0].shots").isEmpty());
     }
 
     @Test
@@ -166,15 +195,16 @@ class ApiTests {
     }
 
     @Test
-    void unknownSceneReturns404() throws Exception {
-        mvc.perform(post("/scenes/-1/directions")
+    void textOnUnknownShotReturns404() throws Exception {
+        mvc.perform(post("/shots/-1/directions")
                         .contentType(MediaType.APPLICATION_JSON).content("{\"text\":\"Rain.\"}"))
                 .andExpect(status().isNotFound());
     }
 
     @Test
-    void deleteUnknownElementReturns404() throws Exception {
-        mvc.perform(delete("/elements/-1")).andExpect(status().isNotFound());
+    void deleteUnknownTextOrShotReturns404() throws Exception {
+        mvc.perform(delete("/texts/-1")).andExpect(status().isNotFound());
+        mvc.perform(delete("/shots/-1")).andExpect(status().isNotFound());
     }
 
     @Test
@@ -182,6 +212,14 @@ class ApiTests {
         mvc.perform(post("/films").contentType(MediaType.APPLICATION_JSON).content("{\"title\":\"  \"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error").value("title must not be empty"));
+    }
+
+    @Test
+    void blankTextReturns400() throws Exception {
+        long shotId = createShot(createScene(createFilm()), "Wide");
+        mvc.perform(post("/shots/" + shotId + "/directions")
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"text\":\" \"}"))
+                .andExpect(status().isBadRequest());
     }
 
     @Test

@@ -4,7 +4,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 
 @Entity
-public class StageDirection extends StoryElement {
+public class StageDirection extends ShotText {
 
     @Column(length = 2000)
     private String text;
@@ -16,6 +16,7 @@ public class StageDirection extends StoryElement {
         this.text = text;
     }
 
+    @Override
     public String getText() {
         return text;
     }
