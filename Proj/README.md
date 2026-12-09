@@ -50,8 +50,9 @@ referită din frunze; nu face parte din arbore.
 | Schiță cadru: salvare / view / ștergere | `PUT /shots/{id}/sketch`, `GET /shots/{id}/sketch`, `DELETE /shots/{id}/sketch` |
 | Recuzită: add / view / delete | `POST /films/{id}/props`, `GET /films/{id}/props`, `DELETE /props/{id}` |
 | Personaje: add / view / delete | `POST /films/{id}/cast`, `GET /films/{id}/cast`, `DELETE /cast/{id}` |
-| Markere: add / delete | `POST /shots/{id}/markers`, `DELETE /markers/{id}` |
+| Markere: add / view / delete | `POST /shots/{id}/markers`, `GET /shots/{id}/markers`, `DELETE /markers/{id}` |
 | **Summary** | `GET /films/{id}/summary` |
+| Storyboard (toate cadrele, în ordine) | `GET /films/{id}/storyboard` |
 | Actualizări live | `GET /events` (SSE) |
 
 **Summary** conține: durata totală și pe scenă; necesarul și costul fiecărui obiect de
@@ -62,11 +63,12 @@ nefolosită; pentru fiecare personaj, numărul de replici și scenele/cadrele î
 
 | Pattern | Problema rezolvată | Implementare |
 |---|---|---|
-| Composite | Scena are copii eterogeni tratați uniform | `StoryElement` ← `StageDirection`, `DialogueLine`, `Shot` |
-| Visitor | Calcule multiple pe același arbore, fără logică în entități | `RuntimeVisitor`, `BudgetVisitor`, `CastVisitor` |
-| Command | Toate operațiile de modificare trec printr-un singur punct | `AddSceneCommand`, `AddMarkerCommand` etc. + `CommandExecutor` |
+| Composite | Arborele are noduri eterogene tratate uniform | `StoryNode` (`getLabel`, `getChildren`, `accept`): noduri `Film`, `Scene`, `Shot`; frunze `StageDirection`, `DialogueLine`, `Sketch`, `Marker` |
+| Visitor | Calcule multiple pe același arbore, fără logică în entități | `StoryVisitor` + `accept()`; `RuntimeVisitor`, `BudgetVisitor` (folosit și de validarea bugetului), `CastVisitor`, `StoryboardVisitor` |
+| Command | Toate operațiile trec printr-un singur punct, care deschide tranzacția și declanșează notificările | `AddSceneCommand`, `AddMarkerCommand` etc. + `SyncCommandExecutor` |
 | Chain of Responsibility | Un marker trebuie să respecte reguli independente | `InsideGridValidator` → `BelongsToFilmValidator` → `SingleBackgroundValidator` → `BudgetCapValidator` |
 | Observer | UI-ul și summary-ul reflectă imediat modificările | `StoryboardSubject` notifică `SseObserver` după fiecare comandă care modifică date, abia după commit |
+| Template Method (secundar) | Adăugarea oricărui element în scenă are aceiași pași | `AddElementCommand` cu `createElement()` implementat de cele trei subclase |
 
 ## Decizii și cazuri limită
 
@@ -77,7 +79,14 @@ nefolosită; pentru fiecare personaj, numărul de replici și scenele/cadrele î
   (HTTP 409, cu lista locurilor unde e folosit); nu se face ștergere în cascadă.
 - Un marker care ar depăși plafonul de buget (`budgetCap`, opțional, pe film) este refuzat.
 - Un cadru are cel mult un background.
+- Un marker indică exact un obiect de recuzită sau un personaj, din catalogul aceluiași film;
+  personajul unei replici trebuie să fie tot din filmul scenei.
+- Validări (HTTP 400): titluri și texte nevide, durata cadrului > 0, preț ≥ 0, plafon ≥ 0,
+  schița exact 160×90 celule; resursele inexistente dau HTTP 404.
 - Markerele sunt independente de schiță: redesenarea schiței nu le mută.
+- În storyboard, o indicație sau replică apare sub cadrul de dinaintea ei din scenă; textele de
+  dinaintea primului cadru apar sub primul cadru. O scenă fără cadre își afișează textele separat.
+  Consecință: dacă un cadru e șters, textele de după el apar sub cadrul anterior.
 - Desenul umple celulele dintre două poziții consecutive ale mouse-ului (Bresenham),
   ca liniile trase rapid să nu aibă goluri.
 
@@ -87,7 +96,24 @@ nefolosită; pentru fiecare personaj, numărul de replici și scenele/cadrele î
 - Costuri cu actori, locații, zile de filmare.
 - Autentificare, utilizatori multipli.
 
+## Interfață
+
+Pagina de la `http://localhost:8081` permite toate operațiile de mai sus: lista de filme,
+arborele scenelor, catalogul, summary-ul și un editor de cadru (pensulă, radieră, anulare,
+plasarea markerelor prin click). Modul **Storyboard** arată toate cadrele filmului de la stânga
+la dreapta, grupate pe scene: deasupra filmul, scena și numărul cadrului, la mijloc schița cu
+markerele, dedesubt indicațiile, replicile, personajele și obiectele. Pagina se actualizează
+singură prin SSE când datele se schimbă.
+
+## Rulare
+
+- Aplicația: `.\gradlew.bat :Proj:bootRun` (sau `StoryboardStudioApplication` din IntelliJ),
+  apoi `http://localhost:8081`.
+- Testele (145, JUnit): `.\gradlew.bat :Proj:test`.
+- Consola bazei de date: `http://localhost:8081/h2-console`, JDBC URL
+  `jdbc:h2:file:~/h2db/storyboarddb;AUTO_SERVER=TRUE`, user `sa`, fără parolă.
+
 ## Tehnologii
 
-Spring Boot, Spring Data JPA, H2 (fișier), Gradle, Java 17; interfață HTML + JavaScript
+Spring Boot 4, Spring Data JPA, H2 (fișier), Gradle, Java 17; interfață HTML + JavaScript
 simplu (canvas pe grilă), fără framework.

@@ -5,7 +5,9 @@ const state = {
     props: [],
     cast: [],
     summary: null,
-    editor: null
+    editor: null,
+    mode: 'edit',
+    storyboard: null
 };
 
 const CELL = 4;
@@ -116,6 +118,9 @@ async function refresh() {
             api('GET', '/films/' + id + '/cast'),
             api('GET', '/films/' + id + '/summary')
         ]);
+        state.storyboard = state.mode === 'storyboard'
+            ? await api('GET', '/films/' + id + '/storyboard')
+            : null;
         if (state.editor && !findShot(state.editor.shotId)) {
             state.editor = null;
         }
@@ -152,15 +157,18 @@ function renderFilm() {
                 el('h2', {}, film.title),
                 el('div', { class: 'muted' },
                     film.budgetCap === null ? 'Fără plafon de buget' : 'Plafon buget: ' + money(film.budgetCap))),
-            el('button', {
-                class: 'danger',
-                onclick: () => {
-                    if (confirm('Ștergi filmul „' + film.title + '” cu tot conținutul?')) {
-                        run(() => api('DELETE', '/films/' + film.id));
+            el('div', { class: 'toolbar' },
+                modeButton('edit', 'Editare'),
+                modeButton('storyboard', 'Storyboard'),
+                el('button', {
+                    class: 'danger',
+                    onclick: () => {
+                        if (confirm('Ștergi filmul „' + film.title + '” cu tot conținutul?')) {
+                            run(() => api('DELETE', '/films/' + film.id));
+                        }
                     }
-                }
-            }, 'Șterge filmul')),
-        el('div', { class: 'columns' },
+                }, 'Șterge filmul'))),
+        state.mode === 'storyboard' ? renderStoryboard() : el('div', { class: 'columns' },
             el('div', { class: 'column' },
                 state.editor ? renderEditor() : null,
                 film.scenes.map((scene, index) => renderScene(scene, index)),
@@ -169,6 +177,73 @@ function renderFilm() {
                 renderSummary(),
                 renderProps(film),
                 renderCast(film))));
+}
+
+function modeButton(mode, label) {
+    return el('button', {
+        type: 'button',
+        class: state.mode === mode ? 'tool active' : 'tool',
+        onclick: () => {
+            if (state.mode !== mode && (mode === 'edit' || confirmDiscard())) {
+                state.mode = mode;
+                if (mode === 'storyboard') {
+                    state.editor = null;
+                }
+                run(async () => {});
+            }
+        }
+    }, label);
+}
+
+function renderStoryboard() {
+    const board = state.storyboard;
+    if (!board) {
+        return el('p', { class: 'empty' }, 'Se încarcă...');
+    }
+    if (!board.scenes.length) {
+        return el('p', { class: 'empty' }, 'Filmul nu are încă scene.');
+    }
+    return el('div', { class: 'strip' }, board.scenes.map(scene => el('section', { class: 'sb-scene' },
+        el('div', { class: 'sb-scene-head' },
+            el('strong', {}, 'Scena ' + scene.number + ': ' + scene.title),
+            scene.description ? el('span', { class: 'muted' }, ' · ' + scene.description) : null),
+        el('div', { class: 'sb-frames' },
+            scene.frames.length
+                ? scene.frames.map(frame => renderFrame(board, scene, frame))
+                : renderEmptyScene(scene)))));
+}
+
+function renderFrame(board, scene, frame) {
+    const canvas = el('canvas', { class: 'sb-sketch', width: Grid.WIDTH * 2, height: Grid.HEIGHT * 2 });
+    const bits = frame.sketchBits ? Grid.fromBase64(frame.sketchBits) : Grid.empty();
+    drawGrid(canvas, bits, frame.markers, 2, false);
+    return el('article', { class: 'sb-frame', 'data-shot': frame.shotId },
+        el('div', { class: 'sb-meta' },
+            el('span', {}, board.filmTitle + ' · Scena ' + scene.number + ' · Cadrul ' + frame.number
+                + ' (' + frame.numberInScene + '/' + scene.frames.length + ')'),
+            el('span', { class: 'tag' }, frame.durationSec + 's')),
+        el('div', { class: 'sb-title' }, frame.title),
+        el('div', { class: 'sb-image' },
+            canvas,
+            frame.sketchBits ? null : el('span', { class: 'sb-nosketch' }, 'fără schiță')),
+        renderFrameTexts(frame.texts),
+        frame.cast.length ? el('div', { class: 'sb-line' }, el('strong', {}, 'Personaje: '), frame.cast.join(', ')) : null,
+        frame.props.length ? el('div', { class: 'sb-line' }, el('strong', {}, 'Obiecte: '), frame.props.join(', ')) : null);
+}
+
+function renderEmptyScene(scene) {
+    return el('article', { class: 'sb-frame sb-empty' },
+        el('div', { class: 'sb-title' }, 'Scenă fără cadre'),
+        scene.texts.length ? renderFrameTexts(scene.texts) : el('p', { class: 'empty' }, 'Nimic de afișat.'));
+}
+
+function renderFrameTexts(texts) {
+    if (!texts.length) {
+        return null;
+    }
+    return el('ul', { class: 'sb-texts' }, texts.map(text => text.type === 'DIRECTION'
+        ? el('li', { class: 'el-direction' }, text.text)
+        : el('li', {}, text.castMemberName ? el('strong', {}, text.castMemberName + ': ') : null, '„' + text.text + '”')));
 }
 
 function renderSceneForm(film) {
@@ -447,26 +522,33 @@ function cellAt(canvas, event) {
 }
 
 function drawCanvas(canvas, editor, shot) {
+    drawGrid(canvas, editor.bits, shot.markers, CELL, true);
+}
+
+function drawGrid(canvas, bits, markers, cell, withLabels) {
     const context = canvas.getContext('2d');
     context.fillStyle = '#fff';
     context.fillRect(0, 0, canvas.width, canvas.height);
     context.fillStyle = '#111';
     for (let y = 0; y < Grid.HEIGHT; y++) {
         for (let x = 0; x < Grid.WIDTH; x++) {
-            if (Grid.get(editor.bits, x, y)) {
-                context.fillRect(x * CELL, y * CELL, CELL, CELL);
+            if (Grid.get(bits, x, y)) {
+                context.fillRect(x * cell, y * cell, cell, cell);
             }
         }
     }
     context.font = '12px system-ui, sans-serif';
-    for (const marker of shot.markers) {
-        const cx = (marker.x + 0.5) * CELL;
-        const cy = (marker.y + 0.5) * CELL;
+    for (const marker of markers) {
+        const cx = (marker.x + 0.5) * cell;
+        const cy = (marker.y + 0.5) * cell;
         const isCast = marker.castMemberId !== null;
         context.fillStyle = isCast ? '#2563eb' : '#e67e22';
         context.beginPath();
-        context.arc(cx, cy, 6, 0, Math.PI * 2);
+        context.arc(cx, cy, withLabels ? 6 : 4, 0, Math.PI * 2);
         context.fill();
+        if (!withLabels) {
+            continue;
+        }
         const label = isCast ? marker.castMemberName : marker.propTitle;
         context.fillStyle = 'rgba(255, 255, 255, 0.85)';
         const width = context.measureText(label).width;

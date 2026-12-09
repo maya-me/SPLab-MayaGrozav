@@ -13,11 +13,13 @@ import ro.uvt.info.storyboard.commands.CreateFilmCommand;
 import ro.uvt.info.storyboard.commands.DeleteFilmCommand;
 import ro.uvt.info.storyboard.commands.GetAllFilmsCommand;
 import ro.uvt.info.storyboard.commands.GetFilmTreeCommand;
+import ro.uvt.info.storyboard.commands.GetStoryboardCommand;
 import ro.uvt.info.storyboard.commands.GetSummaryCommand;
 import ro.uvt.info.storyboard.dto.FilmInfo;
 import ro.uvt.info.storyboard.dto.FilmRequest;
 import ro.uvt.info.storyboard.dto.FilmSummary;
 import ro.uvt.info.storyboard.dto.FilmTree;
+import ro.uvt.info.storyboard.dto.StoryboardView;
 import ro.uvt.info.storyboard.executors.CommandExecutor;
 
 import java.util.List;
@@ -50,6 +52,11 @@ public class FilmController {
     @GetMapping("/{id}/summary")
     public FilmSummary summary(@PathVariable Long id) {
         return executor.execute(new GetSummaryCommand(id));
+    }
+
+    @GetMapping("/{id}/storyboard")
+    public StoryboardView storyboard(@PathVariable Long id) {
+        return executor.execute(new GetStoryboardCommand(id));
     }
 
     @DeleteMapping("/{id}")
