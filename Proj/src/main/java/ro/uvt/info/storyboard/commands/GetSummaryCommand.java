@@ -26,4 +26,9 @@ public class GetSummaryCommand implements Command<FilmSummary> {
         return new FilmSummary(film.getId(), film.getTitle(), runtime.getResult(), budget.getResult(),
                 cast.getResult());
     }
+
+    @Override
+    public boolean changesData() {
+        return false;
+    }
 }

@@ -11,4 +11,9 @@ public class GetAllFilmsCommand implements Command<List<FilmInfo>> {
     public List<FilmInfo> execute(CommandContext context) {
         return context.films().findAll().stream().map(TreeMapper::toInfo).toList();
     }
+
+    @Override
+    public boolean changesData() {
+        return false;
+    }
 }

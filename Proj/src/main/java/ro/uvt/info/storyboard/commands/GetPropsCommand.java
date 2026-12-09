@@ -21,4 +21,9 @@ public class GetPropsCommand implements Command<List<PropInfo>> {
                 .sorted(Comparator.comparing(PropInfo::id))
                 .toList();
     }
+
+    @Override
+    public boolean changesData() {
+        return false;
+    }
 }

@@ -21,4 +21,9 @@ public class GetCastCommand implements Command<List<CastMemberInfo>> {
                 .sorted(Comparator.comparing(CastMemberInfo::id))
                 .toList();
     }
+
+    @Override
+    public boolean changesData() {
+        return false;
+    }
 }

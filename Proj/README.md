@@ -52,7 +52,7 @@ referită din frunze; nu face parte din arbore.
 | Personaje: add / view / delete | `POST /films/{id}/cast`, `GET /films/{id}/cast`, `DELETE /cast/{id}` |
 | Markere: add / delete | `POST /shots/{id}/markers`, `DELETE /markers/{id}` |
 | **Summary** | `GET /films/{id}/summary` |
-| Actualizări live | `GET /films/{id}/events` (SSE) |
+| Actualizări live | `GET /events` (SSE) |
 
 **Summary** conține: durata totală și pe scenă; necesarul și costul fiecărui obiect de
 recuzită; costul total comparat cu plafonul de buget al filmului; recuzita definită dar
@@ -66,7 +66,7 @@ nefolosită; pentru fiecare personaj, numărul de replici și scenele/cadrele î
 | Visitor | Calcule multiple pe același arbore, fără logică în entități | `RuntimeVisitor`, `BudgetVisitor`, `CastVisitor` |
 | Command | Toate operațiile de modificare trec printr-un singur punct | `AddSceneCommand`, `AddMarkerCommand` etc. + `CommandExecutor` |
 | Chain of Responsibility | Un marker trebuie să respecte reguli independente | `InsideGridValidator` → `BelongsToFilmValidator` → `SingleBackgroundValidator` → `BudgetCapValidator` |
-| Observer | UI-ul și summary-ul reflectă imediat modificările | `FilmSubject` notifică `SseObserver` după fiecare comandă |
+| Observer | UI-ul și summary-ul reflectă imediat modificările | `StoryboardSubject` notifică `SseObserver` după fiecare comandă care modifică date, abia după commit |
 
 ## Decizii și cazuri limită
 
