@@ -956,3 +956,38 @@ canvas.tool-marker {
     font-size: 34px;
   }
 }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.import {
+  margin-top: 22px;
+}
+
+.import-label {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border: 1px dashed var(--muted);
+  border-radius: 4px;
+  color: var(--ink);
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.import-label:hover {
+  border-color: var(--ink);
+}
+
+.visually-hidden:focus-visible + .import-label {
+  outline: 3px solid var(--pencil);
+  outline-offset: 2px;
+}

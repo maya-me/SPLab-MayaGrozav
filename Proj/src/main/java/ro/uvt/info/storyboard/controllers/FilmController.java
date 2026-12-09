@@ -1,5 +1,6 @@
 package ro.uvt.info.storyboard.controllers;
 
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -11,10 +12,13 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import ro.uvt.info.storyboard.commands.CreateFilmCommand;
 import ro.uvt.info.storyboard.commands.DeleteFilmCommand;
+import ro.uvt.info.storyboard.commands.ExportFilmCommand;
 import ro.uvt.info.storyboard.commands.GetAllFilmsCommand;
 import ro.uvt.info.storyboard.commands.GetFilmTreeCommand;
 import ro.uvt.info.storyboard.commands.GetStoryboardCommand;
 import ro.uvt.info.storyboard.commands.GetSummaryCommand;
+import ro.uvt.info.storyboard.commands.ImportFilmCommand;
+import ro.uvt.info.storyboard.dto.FilmExport;
 import ro.uvt.info.storyboard.dto.FilmInfo;
 import ro.uvt.info.storyboard.dto.FilmRequest;
 import ro.uvt.info.storyboard.dto.FilmSummary;
@@ -57,6 +61,18 @@ public class FilmController {
     @GetMapping("/{id}/storyboard")
     public StoryboardView storyboard(@PathVariable Long id) {
         return executor.execute(new GetStoryboardCommand(id));
+    }
+
+    @GetMapping("/{id}/export")
+    public ResponseEntity<FilmExport> export(@PathVariable Long id) {
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"film-" + id + ".json\"")
+                .body(executor.execute(new ExportFilmCommand(id)));
+    }
+
+    @PostMapping("/import")
+    public ResponseEntity<FilmInfo> importFilm(@RequestBody FilmExport data) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(executor.execute(new ImportFilmCommand(data)));
     }
 
     @DeleteMapping("/{id}")
