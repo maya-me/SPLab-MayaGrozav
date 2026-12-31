@@ -1,0 +1,101 @@
+{
+  "filmId" : "<id>",
+  "filmTitle" : "Noaptea în oraș",
+  "scenes" : [ {
+    "description" : "Night",
+    "frames" : [ {
+      "cast" : [ "Ana" ],
+      "durationSec" : 5,
+      "markers" : [ {
+        "castMemberId" : null,
+        "castMemberName" : null,
+        "id" : "<id>",
+        "propId" : "<id>",
+        "propTitle" : "Street",
+        "x" : 80,
+        "y" : 45
+      }, {
+        "castMemberId" : null,
+        "castMemberName" : null,
+        "id" : "<id>",
+        "propId" : "<id>",
+        "propTitle" : "Mașină",
+        "x" : 20,
+        "y" : 12
+      }, {
+        "castMemberId" : "<id>",
+        "castMemberName" : "Ana",
+        "id" : "<id>",
+        "propId" : null,
+        "propTitle" : null,
+        "x" : 159,
+        "y" : 89
+      } ],
+      "number" : 1,
+      "numberInScene" : 1,
+      "props" : [ "Street", "Mașină" ],
+      "shotId" : "<id>",
+      "sketchBits" : null,
+      "texts" : [ {
+        "castMemberId" : null,
+        "castMemberName" : null,
+        "id" : "<id>",
+        "text" : "Rain falls.",
+        "type" : "DIRECTION"
+      }, {
+        "castMemberId" : null,
+        "castMemberName" : null,
+        "id" : "<id>",
+        "text" : "Off screen",
+        "type" : "DIALOGUE"
+      } ],
+      "title" : "Wide"
+    }, {
+      "cast" : [ ],
+      "durationSec" : 2,
+      "markers" : [ {
+        "castMemberId" : null,
+        "castMemberName" : null,
+        "id" : "<id>",
+        "propId" : "<id>",
+        "propTitle" : "Mașină",
+        "x" : 5,
+        "y" : 5
+      } ],
+      "number" : 2,
+      "numberInScene" : 2,
+      "props" : [ "Mașină" ],
+      "shotId" : "<id>",
+      "sketchBits" : null,
+      "texts" : [ ],
+      "title" : "Insert"
+    } ],
+    "number" : 1,
+    "sceneId" : "<id>",
+    "title" : "Intro"
+  }, {
+    "description" : null,
+    "frames" : [ {
+      "cast" : [ "Ana" ],
+      "durationSec" : 60,
+      "markers" : [ ],
+      "number" : 3,
+      "numberInScene" : 1,
+      "props" : [ ],
+      "shotId" : "<id>",
+      "sketchBits" : null,
+      "texts" : [ {
+        "castMemberId" : "<id>",
+        "castMemberName" : "Ana",
+        "id" : "<id>",
+        "text" : "Gata.",
+        "type" : "DIALOGUE"
+      } ],
+      "title" : "Last"
+    } ],
+    "number" : 2,
+    "sceneId" : "<id>",
+    "title" : "Final"
+  } ],
+  "totalFrames" : 3
+}

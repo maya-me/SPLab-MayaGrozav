@@ -1,0 +1,4 @@
+{
+  "error" : "Cast member <id> is still used",
+  "usedIn" : [ "Scene 'Intro', shot 'Wide': Unde ești?", "Scene 'Final', shot 'Last': Gata.", "Scene 'Intro', shot 'Wide'" ]
+}

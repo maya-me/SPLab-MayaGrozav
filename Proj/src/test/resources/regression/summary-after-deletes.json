@@ -1,0 +1,52 @@
+{
+  "budget" : {
+    "cap" : 1000.5,
+    "props" : [ {
+      "cost" : 199.99,
+      "price" : 199.99,
+      "propId" : "<id>",
+      "quantity" : 1,
+      "title" : "Mașină",
+      "type" : "PROP"
+    }, {
+      "cost" : 300.0,
+      "price" : 300.0,
+      "propId" : "<id>",
+      "quantity" : 1,
+      "title" : "Street",
+      "type" : "BACKGROUND"
+    } ],
+    "total" : 499.99,
+    "unusedProps" : [ "Lamp", "Unused" ],
+    "withinCap" : true
+  },
+  "cast" : [ {
+    "castMemberId" : "<id>",
+    "lines" : 1,
+    "name" : "Ana",
+    "scenes" : [ "Intro", "Final" ],
+    "shots" : 2
+  }, {
+    "castMemberId" : "<id>",
+    "lines" : 0,
+    "name" : "Mihai",
+    "scenes" : [ ],
+    "shots" : 0
+  } ],
+  "filmId" : "<id>",
+  "runtime" : {
+    "scenes" : [ {
+      "durationSec" : 7,
+      "sceneId" : "<id>",
+      "shots" : 2,
+      "title" : "Intro"
+    }, {
+      "durationSec" : 60,
+      "sceneId" : "<id>",
+      "shots" : 1,
+      "title" : "Final"
+    } ],
+    "totalSec" : 67
+  },
+  "title" : "Noaptea în oraș"
+}

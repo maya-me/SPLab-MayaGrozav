@@ -1,0 +1,140 @@
+{
+  "filmId" : "<id>",
+  "filmTitle" : "Noaptea în oraș",
+  "scenes" : [ {
+    "description" : "Night",
+    "frames" : [ {
+      "cast" : [ "Ana" ],
+      "durationSec" : 5,
+      "markers" : [ {
+        "castMemberId" : null,
+        "castMemberName" : null,
+        "id" : "<id>",
+        "propId" : "<id>",
+        "propTitle" : "Street",
+        "x" : 80,
+        "y" : 45
+      }, {
+        "castMemberId" : null,
+        "castMemberName" : null,
+        "id" : "<id>",
+        "propId" : "<id>",
+        "propTitle" : "Mașină",
+        "x" : 10,
+        "y" : 12
+      }, {
+        "castMemberId" : null,
+        "castMemberName" : null,
+        "id" : "<id>",
+        "propId" : "<id>",
+        "propTitle" : "Mașină",
+        "x" : 20,
+        "y" : 12
+      }, {
+        "castMemberId" : "<id>",
+        "castMemberName" : "Ana",
+        "id" : "<id>",
+        "propId" : null,
+        "propTitle" : null,
+        "x" : 159,
+        "y" : 89
+      } ],
+      "number" : 1,
+      "numberInScene" : 1,
+      "props" : [ "Street", "Mașină ×2" ],
+      "shotId" : "<id>",
+      "sketchBits" : "gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB",
+      "texts" : [ {
+        "castMemberId" : null,
+        "castMemberName" : null,
+        "id" : "<id>",
+        "text" : "Rain falls.",
+        "type" : "DIRECTION"
+      }, {
+        "castMemberId" : "<id>",
+        "castMemberName" : "Ana",
+        "id" : "<id>",
+        "text" : "Unde ești?",
+        "type" : "DIALOGUE"
+      }, {
+        "castMemberId" : null,
+        "castMemberName" : null,
+        "id" : "<id>",
+        "text" : "Off screen",
+        "type" : "DIALOGUE"
+      } ],
+      "title" : "Wide"
+    }, {
+      "cast" : [ "Mihai" ],
+      "durationSec" : 3,
+      "markers" : [ {
+        "castMemberId" : null,
+        "castMemberName" : null,
+        "id" : "<id>",
+        "propId" : "<id>",
+        "propTitle" : "Lamp",
+        "x" : 0,
+        "y" : 0
+      } ],
+      "number" : 2,
+      "numberInScene" : 2,
+      "props" : [ "Lamp" ],
+      "shotId" : "<id>",
+      "sketchBits" : null,
+      "texts" : [ {
+        "castMemberId" : "<id>",
+        "castMemberName" : "Mihai",
+        "id" : "<id>",
+        "text" : "Aici.",
+        "type" : "DIALOGUE"
+      } ],
+      "title" : "Close"
+    }, {
+      "cast" : [ ],
+      "durationSec" : 2,
+      "markers" : [ {
+        "castMemberId" : null,
+        "castMemberName" : null,
+        "id" : "<id>",
+        "propId" : "<id>",
+        "propTitle" : "Mașină",
+        "x" : 5,
+        "y" : 5
+      } ],
+      "number" : 3,
+      "numberInScene" : 3,
+      "props" : [ "Mașină" ],
+      "shotId" : "<id>",
+      "sketchBits" : null,
+      "texts" : [ ],
+      "title" : "Insert"
+    } ],
+    "number" : 1,
+    "sceneId" : "<id>",
+    "title" : "Intro"
+  }, {
+    "description" : null,
+    "frames" : [ {
+      "cast" : [ "Ana" ],
+      "durationSec" : 60,
+      "markers" : [ ],
+      "number" : 4,
+      "numberInScene" : 1,
+      "props" : [ ],
+      "shotId" : "<id>",
+      "sketchBits" : null,
+      "texts" : [ {
+        "castMemberId" : "<id>",
+        "castMemberName" : "Ana",
+        "id" : "<id>",
+        "text" : "Gata.",
+        "type" : "DIALOGUE"
+      } ],
+      "title" : "Last"
+    } ],
+    "number" : 2,
+    "sceneId" : "<id>",
+    "title" : "Final"
+  } ],
+  "totalFrames" : 4
+}

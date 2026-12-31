@@ -1,0 +1,4 @@
+{
+  "error" : "Prop <id> is still used",
+  "usedIn" : [ "Scene 'Intro', shot 'Wide'", "Scene 'Intro', shot 'Insert'" ]
+}

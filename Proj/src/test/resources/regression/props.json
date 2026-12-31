@@ -1,0 +1,25 @@
+[ {
+  "details" : "Roșie",
+  "id" : "<id>",
+  "price" : 199.99,
+  "title" : "Mașină",
+  "type" : "PROP"
+}, {
+  "details" : null,
+  "id" : "<id>",
+  "price" : 25.0,
+  "title" : "Lamp",
+  "type" : "PROP"
+}, {
+  "details" : null,
+  "id" : "<id>",
+  "price" : 300.0,
+  "title" : "Street",
+  "type" : "BACKGROUND"
+}, {
+  "details" : null,
+  "id" : "<id>",
+  "price" : 10.0,
+  "title" : "Unused",
+  "type" : "PROP"
+} ]

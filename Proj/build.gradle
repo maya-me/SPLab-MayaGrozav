@@ -34,3 +34,18 @@ dependencies {
 tasks.named('test') {
     useJUnitPlatform()
 }
+
+tasks.register('regressionTest', Test) {
+    description = 'Compares the API responses with the recorded snapshots'
+    group = 'verification'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useJUnitPlatform {
+        includeTags 'regression'
+    }
+    systemProperty 'snapshots.record', project.hasProperty('recordSnapshots')
+    outputs.upToDateWhen { false }
+    testLogging {
+        events 'passed', 'failed', 'skipped'
+    }
+}
