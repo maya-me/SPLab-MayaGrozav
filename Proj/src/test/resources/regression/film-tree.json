@@ -1,0 +1,123 @@
+{
+  "budgetCap" : 1000.5,
+  "description" : "Scurtmetraj",
+  "id" : "<id>",
+  "scenes" : [ {
+    "description" : "Night",
+    "id" : "<id>",
+    "shots" : [ {
+      "durationSec" : 5,
+      "hasSketch" : true,
+      "id" : "<id>",
+      "markers" : [ {
+        "castMemberId" : null,
+        "castMemberName" : null,
+        "id" : "<id>",
+        "propId" : "<id>",
+        "propTitle" : "Street",
+        "x" : 80,
+        "y" : 45
+      }, {
+        "castMemberId" : null,
+        "castMemberName" : null,
+        "id" : "<id>",
+        "propId" : "<id>",
+        "propTitle" : "Mașină",
+        "x" : 10,
+        "y" : 12
+      }, {
+        "castMemberId" : null,
+        "castMemberName" : null,
+        "id" : "<id>",
+        "propId" : "<id>",
+        "propTitle" : "Mașină",
+        "x" : 20,
+        "y" : 12
+      }, {
+        "castMemberId" : "<id>",
+        "castMemberName" : "Ana",
+        "id" : "<id>",
+        "propId" : null,
+        "propTitle" : null,
+        "x" : 159,
+        "y" : 89
+      } ],
+      "texts" : [ {
+        "castMemberId" : null,
+        "castMemberName" : null,
+        "id" : "<id>",
+        "text" : "Rain falls.",
+        "type" : "DIRECTION"
+      }, {
+        "castMemberId" : "<id>",
+        "castMemberName" : "Ana",
+        "id" : "<id>",
+        "text" : "Unde ești?",
+        "type" : "DIALOGUE"
+      }, {
+        "castMemberId" : null,
+        "castMemberName" : null,
+        "id" : "<id>",
+        "text" : "Off screen",
+        "type" : "DIALOGUE"
+      } ],
+      "title" : "Wide"
+    }, {
+      "durationSec" : 3,
+      "hasSketch" : false,
+      "id" : "<id>",
+      "markers" : [ {
+        "castMemberId" : null,
+        "castMemberName" : null,
+        "id" : "<id>",
+        "propId" : "<id>",
+        "propTitle" : "Lamp",
+        "x" : 0,
+        "y" : 0
+      } ],
+      "texts" : [ {
+        "castMemberId" : "<id>",
+        "castMemberName" : "Mihai",
+        "id" : "<id>",
+        "text" : "Aici.",
+        "type" : "DIALOGUE"
+      } ],
+      "title" : "Close"
+    }, {
+      "durationSec" : 2,
+      "hasSketch" : false,
+      "id" : "<id>",
+      "markers" : [ {
+        "castMemberId" : null,
+        "castMemberName" : null,
+        "id" : "<id>",
+        "propId" : "<id>",
+        "propTitle" : "Mașină",
+        "x" : 5,
+        "y" : 5
+      } ],
+      "texts" : [ ],
+      "title" : "Insert"
+    } ],
+    "title" : "Intro"
+  }, {
+    "description" : null,
+    "id" : "<id>",
+    "shots" : [ {
+      "durationSec" : 60,
+      "hasSketch" : false,
+      "id" : "<id>",
+      "markers" : [ ],
+      "texts" : [ {
+        "castMemberId" : "<id>",
+        "castMemberName" : "Ana",
+        "id" : "<id>",
+        "text" : "Gata.",
+        "type" : "DIALOGUE"
+      } ],
+      "title" : "Last"
+    } ],
+    "title" : "Final"
+  } ],
+  "title" : "Noaptea în oraș"
+}
