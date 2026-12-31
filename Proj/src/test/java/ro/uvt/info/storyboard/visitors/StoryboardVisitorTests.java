@@ -1,6 +1,7 @@
 package ro.uvt.info.storyboard.visitors;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import ro.uvt.info.storyboard.dto.StoryboardFrame;
 import ro.uvt.info.storyboard.dto.StoryboardScene;
@@ -24,6 +25,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+@Tag("unit")
 class StoryboardVisitorTests {
 
     private Film film;
