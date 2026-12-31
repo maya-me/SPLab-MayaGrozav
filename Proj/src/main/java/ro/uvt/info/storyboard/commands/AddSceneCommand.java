@@ -20,7 +20,8 @@ public class AddSceneCommand implements Command<SceneTree> {
     public SceneTree execute(CommandContext context) {
         Film film = Lookup.film(context, filmId);
         Scene scene = context.scenes().save(
-                new Scene(Validation.requireText(request.title(), "title"), request.description()));
+                new Scene(Validation.requireText(request.title(), "title"),
+                        Validation.optionalText(request.description(), "description")));
         film.add(scene);
         return TreeMapper.toTree(scene);
     }

@@ -27,7 +27,9 @@ public class AddPropCommand implements Command<PropInfo> {
         if (request.type() == null) {
             throw new BadRequestException("type must be PROP or BACKGROUND");
         }
-        Prop prop = context.props().save(new Prop(title, request.details(), request.price(), request.type()));
+        Prop prop = context.props().save(new Prop(title,
+                Validation.optionalText(request.details(), "details"),
+                Validation.checkAmount(request.price(), "price"), request.type()));
         film.addProp(prop);
         return TreeMapper.toInfo(prop);
     }

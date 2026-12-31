@@ -20,7 +20,9 @@ public class CreateFilmCommand implements Command<FilmInfo> {
         if (request.budgetCap() != null && request.budgetCap().signum() < 0) {
             throw new BadRequestException("budgetCap must not be negative");
         }
-        Film film = context.films().save(new Film(title, request.description(), request.budgetCap()));
+        Film film = context.films().save(new Film(title,
+                Validation.optionalText(request.description(), "description"),
+                Validation.checkAmount(request.budgetCap(), "budgetCap")));
         return TreeMapper.toInfo(film);
     }
 }

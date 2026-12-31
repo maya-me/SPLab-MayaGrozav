@@ -24,7 +24,7 @@ public class AddDialogueLineCommand extends AddTextCommand {
 
     @Override
     protected ShotText createText(CommandContext context, Shot shot) {
-        String checkedText = Validation.requireText(text, "text");
+        String checkedText = Validation.requireText(text, "text", Validation.MAX_TEXT);
         if (castMemberId == null) {
             return new DialogueLine(checkedText);
         }
