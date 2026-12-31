@@ -4,7 +4,7 @@
 and let the app work out the runtime and the props budget.*
 
 Individual project for the Design Patterns course, UVT. 
-Spring Boot REST API, H2 database and a plain HTML/JavaScript interface.
+Spring Boot REST API, PostgreSQL database in the cloud and a plain HTML/JavaScript interface.
 
 ## Overview
 
@@ -132,22 +132,45 @@ the scenes and shots where they appear.
 
 **Prerequisites:** JDK 17. Gradle is not needed separately; the project uses the Gradle wrapper.
 
-1. Clone the repository and open a terminal in its root folder.
-2. Start the application:
-   - Windows: `.\gradlew.bat :Proj:bootRun`
-   - macOS / Linux: `./gradlew :Proj:bootRun`
+The application uses a PostgreSQL database hosted on another machine, in the cloud
+([Neon](https://neon.com)). A local H2 database is available as an alternative.
 
-   Or run `StoryboardStudioApplication` from IntelliJ.
+**With the remote database** (default)
+
+1. Create the file `storyboard-db.properties` in your user folder (`C:\Users\<name>` on Windows,
+   `~` on macOS / Linux). It stays outside the repository, because it holds the password:
+
+   ```properties
+   storyboard.db.url=jdbc:postgresql://<host>/storyboard?sslmode=require
+   storyboard.db.test-url=jdbc:postgresql://<host>/storyboard_test?sslmode=require
+   storyboard.db.username=<user>
+   storyboard.db.password=<password>
+   ```
+
+2. In the root folder of the repository run `.\gradlew.bat :Proj:bootRun`
+   (macOS / Linux: `./gradlew :Proj:bootRun`), or run `StoryboardStudioApplication` from IntelliJ.
+   The tables are created at the first start.
 3. Open `http://localhost:8081` once the log shows `Started StoryboardStudioApplication`.
 4. Stop it with Ctrl+C in the terminal.
 
-**Tests** (161, JUnit): `.\gradlew.bat :Proj:test` (or `./gradlew :Proj:test`). The report is
-written to `Proj/build/reports/tests/test/index.html`. Tests use a separate in-memory database
-and never touch the application's data.
+**With the local database**, no account or file needed:
+`.\gradlew.bat :Proj:bootRun --args='--spring.profiles.active=local'`
 
-**Database:** H2 file database in `~/h2db/storyboarddb`. To inspect it, open
-`http://localhost:8081/h2-console` with JDBC URL `jdbc:h2:file:~/h2db/storyboarddb;AUTO_SERVER=TRUE`,
-user `sa` and an empty password.
+Data is kept in `~/h2db/storyboarddb`. To inspect it, open `http://localhost:8081/h2-console` with
+JDBC URL `jdbc:h2:file:~/h2db/storyboarddb;AUTO_SERVER=TRUE`, user `sa` and an empty password.
+To move a film between the two databases, use Export and Import in the interface.
+
+**Tests** (JUnit)
+
+| Command | What it runs |
+|---|---|
+| `.\gradlew.bat :Proj:test` | All tests, on an in-memory H2 database |
+| `.\gradlew.bat :Proj:regressionTest` | Only the non-regression tests, on H2 |
+| `.\gradlew.bat :Proj:cloudRegressionTest` | The same non-regression tests, on the remote `storyboard_test` database |
+
+The non-regression tests build a film through the API and compare the responses with the ones
+recorded before the database was moved (`src/test/resources/regression`). Tests never touch the
+application's data. The report is written to `Proj/build/reports/tests/test/index.html`.
 
 **Default film:** on startup, if the database has no films, the app imports
 `src/main/resources/seed/default-film.json`, a film exported from the app.
@@ -155,7 +178,7 @@ Set `storyboard.seed.enabled=false` to turn this off.
 
 ## Technologies
 
-Spring Boot 4, Spring Data JPA, H2, Gradle, Java 17. The interface is plain HTML, CSS and
+Spring Boot 4, Spring Data JPA, PostgreSQL, H2, Gradle, Java 17. The interface is plain HTML, CSS and
 JavaScript, without a framework; drawing uses the canvas element.
 
 Icons: [Material Symbols](https://fonts.google.com/icons) by Google (Apache License 2.0).

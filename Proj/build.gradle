@@ -23,6 +23,7 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
     implementation 'org.springframework.boot:spring-boot-h2console'
     runtimeOnly 'com.h2database:h2'
+    runtimeOnly 'org.postgresql:postgresql'
     compileOnly 'org.projectlombok:lombok'
     annotationProcessor 'org.projectlombok:lombok'
     testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
@@ -47,5 +48,32 @@ tasks.register('regressionTest', Test) {
     outputs.upToDateWhen { false }
     testLogging {
         events 'passed', 'failed', 'skipped'
+    }
+}
+
+tasks.register('cloudRegressionTest', Test) {
+    description = 'Runs the regression tests against the remote PostgreSQL test database'
+    group = 'verification'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useJUnitPlatform {
+        includeTags 'regression'
+    }
+    systemProperty 'spring.profiles.active', 'cloud-test'
+    outputs.upToDateWhen { false }
+    testLogging {
+        events 'passed', 'failed', 'skipped'
+    }
+    doFirst {
+        def settings = new Properties()
+        def file = new File(System.getProperty('user.home'), 'storyboard-db.properties')
+        if (file.exists()) {
+            file.withInputStream { settings.load(it) }
+        }
+        def url = System.getenv('STORYBOARD_DB_TESTURL') ?: settings.getProperty('storyboard.db.test-url')
+        if (url == null || !url.contains('/storyboard_test')) {
+            throw new GradleException('storyboard.db.test-url must point to the storyboard_test database, ' +
+                    'because these tests recreate its tables')
+        }
     }
 }

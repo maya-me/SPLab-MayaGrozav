@@ -16,9 +16,9 @@ public interface MarkerRepository extends JpaRepository<Marker, Long> {
     @Query("select s from Shot s join s.markers m where m.id = :markerId")
     Optional<Shot> findShotByMarkerId(@Param("markerId") Long markerId);
 
-    @Query("select m from Marker m where m.prop.id = :propId")
+    @Query("select m from Marker m where m.prop.id = :propId order by m.id")
     List<Marker> findByPropId(@Param("propId") Long propId);
 
-    @Query("select m from Marker m where m.castMember.id = :castMemberId")
+    @Query("select m from Marker m where m.castMember.id = :castMemberId order by m.id")
     List<Marker> findByCastMemberId(@Param("castMemberId") Long castMemberId);
 }

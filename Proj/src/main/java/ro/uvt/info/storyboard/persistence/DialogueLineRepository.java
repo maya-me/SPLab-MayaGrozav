@@ -11,6 +11,6 @@ import java.util.List;
 @Repository
 public interface DialogueLineRepository extends JpaRepository<DialogueLine, Long> {
 
-    @Query("select d from DialogueLine d where d.castMember.id = :castMemberId")
+    @Query("select d from DialogueLine d where d.castMember.id = :castMemberId order by d.id")
     List<DialogueLine> findByCastMemberId(@Param("castMemberId") Long castMemberId);
 }

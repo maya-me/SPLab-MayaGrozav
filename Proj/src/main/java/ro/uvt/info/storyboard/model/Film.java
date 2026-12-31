@@ -7,6 +7,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
 import jakarta.persistence.OrderColumn;
 
 import java.math.BigDecimal;
@@ -36,10 +37,12 @@ public class Film implements StoryNode {
 
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "film_id")
+    @OrderBy("id")
     private List<Prop> props = new ArrayList<>();
 
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "film_id")
+    @OrderBy("id")
     private List<CastMember> castMembers = new ArrayList<>();
 
     protected Film() {
