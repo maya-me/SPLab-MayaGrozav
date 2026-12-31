@@ -36,6 +36,17 @@ tasks.named('test') {
     useJUnitPlatform()
 }
 
+tasks.register('unitTest', Test) {
+    description = 'Runs the unit tests, without Spring and without a database'
+    group = 'verification'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useJUnitPlatform {
+        includeTags 'unit'
+    }
+    outputs.upToDateWhen { false }
+}
+
 tasks.register('regressionTest', Test) {
     description = 'Compares the API responses with the recorded snapshots'
     group = 'verification'

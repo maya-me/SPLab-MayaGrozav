@@ -1,5 +1,6 @@
 package ro.uvt.info.storyboard.visitors;
 
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import ro.uvt.info.storyboard.dto.FilmExport;
 import ro.uvt.info.storyboard.dto.FilmExport.ShotExport;
@@ -20,6 +21,7 @@ import java.util.Base64;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+@Tag("unit")
 class ExportVisitorTests {
 
     private FilmExport export(Film film) {

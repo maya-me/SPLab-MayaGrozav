@@ -1,6 +1,7 @@
 package ro.uvt.info.storyboard.visitors;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import ro.uvt.info.storyboard.dto.BudgetSummary;
 import ro.uvt.info.storyboard.dto.CastSummary;
@@ -26,6 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+@Tag("unit")
 class SummaryVisitorTests {
 
     private Film film;

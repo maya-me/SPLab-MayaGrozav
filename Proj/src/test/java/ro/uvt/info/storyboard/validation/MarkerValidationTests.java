@@ -1,6 +1,7 @@
 package ro.uvt.info.storyboard.validation;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import ro.uvt.info.storyboard.errors.BadRequestException;
 import ro.uvt.info.storyboard.model.CastMember;
@@ -19,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+@Tag("unit")
 class MarkerValidationTests {
 
     private Film film;

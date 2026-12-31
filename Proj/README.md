@@ -165,6 +165,7 @@ To move a film between the two databases, use Export and Import in the interface
 | Command | What it runs |
 |---|---|
 | `.\gradlew.bat :Proj:test` | All tests, on an in-memory H2 database |
+| `.\gradlew.bat :Proj:unitTest` | Only the unit tests, without Spring or a database (repositories are mocked with Mockito) |
 | `.\gradlew.bat :Proj:regressionTest` | Only the non-regression tests, on H2 |
 | `.\gradlew.bat :Proj:cloudRegressionTest` | The same non-regression tests, on the remote `storyboard_test` database |
 
