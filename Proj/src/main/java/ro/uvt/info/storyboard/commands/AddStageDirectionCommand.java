@@ -15,6 +15,6 @@ public class AddStageDirectionCommand extends AddTextCommand {
 
     @Override
     protected ShotText createText(CommandContext context, Shot shot) {
-        return new StageDirection(Validation.requireText(text, "text"));
+        return new StageDirection(Validation.requireText(text, "text", Validation.MAX_TEXT));
     }
 }

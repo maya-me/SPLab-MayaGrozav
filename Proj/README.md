@@ -128,6 +128,9 @@ the scenes and shots where they appear.
 | Export / import a whole film (JSON) | `GET /films/{id}/export`, `POST /films/import` |
 | Live updates | `GET /events` (SSE) |
 
+Invalid data is rejected with status 400 and an `error` message, and nothing is saved. Titles and names
+have at most 255 characters, descriptions and texts at most 2000, and amounts must be below 10 billion.
+
 ## How to run
 
 **Prerequisites:** JDK 17. Gradle is not needed separately; the project uses the Gradle wrapper.
@@ -166,6 +169,7 @@ To move a film between the two databases, use Export and Import in the interface
 |---|---|
 | `.\gradlew.bat :Proj:test` | All tests, on an in-memory H2 database |
 | `.\gradlew.bat :Proj:unitTest` | Only the unit tests, without Spring or a database (repositories are mocked with Mockito) |
+| `.\gradlew.bat :Proj:validationTest` | Only the validation tests: the running application is checked over HTTP, one scenario per requirement (R1 to R10), plus invalid data |
 | `.\gradlew.bat :Proj:regressionTest` | Only the non-regression tests, on H2 |
 | `.\gradlew.bat :Proj:cloudRegressionTest` | The same non-regression tests, on the remote `storyboard_test` database |
 

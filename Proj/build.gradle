@@ -47,6 +47,20 @@ tasks.register('unitTest', Test) {
     outputs.upToDateWhen { false }
 }
 
+tasks.register('validationTest', Test) {
+    description = 'Checks the requirements and the handling of invalid data over HTTP'
+    group = 'verification'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useJUnitPlatform {
+        includeTags 'validation'
+    }
+    outputs.upToDateWhen { false }
+    testLogging {
+        events 'passed', 'failed', 'skipped'
+    }
+}
+
 tasks.register('regressionTest', Test) {
     description = 'Compares the API responses with the recorded snapshots'
     group = 'verification'

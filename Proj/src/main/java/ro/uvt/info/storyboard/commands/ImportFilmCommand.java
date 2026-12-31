@@ -43,7 +43,8 @@ public class ImportFilmCommand implements Command<FilmInfo> {
         if (cap != null && cap.signum() < 0) {
             throw new BadRequestException("budgetCap must not be negative");
         }
-        Film film = context.films().save(new Film(Validation.requireText(data.title(), "title"), data.description(), cap));
+        Film film = context.films().save(new Film(Validation.requireText(data.title(), "title"),
+                Validation.optionalText(data.description(), "description"), Validation.checkAmount(cap, "budgetCap")));
 
         Map<Integer, Prop> props = new HashMap<>();
         for (PropExport item : listOf(data.props())) {
@@ -51,7 +52,8 @@ public class ImportFilmCommand implements Command<FilmInfo> {
                 throw new BadRequestException("prop '" + item.title() + "' needs a price and a type");
             }
             Prop prop = context.props().save(new Prop(Validation.requireText(item.title(), "prop title"),
-                    item.details(), item.price(), item.type()));
+                    Validation.optionalText(item.details(), "prop details"),
+                    Validation.checkAmount(item.price(), "prop price"), item.type()));
             film.addProp(prop);
             props.put(item.key(), prop);
         }
@@ -65,7 +67,7 @@ public class ImportFilmCommand implements Command<FilmInfo> {
 
         for (SceneExport sceneData : listOf(data.scenes())) {
             Scene scene = context.scenes().save(new Scene(Validation.requireText(sceneData.title(), "scene title"),
-                    sceneData.description()));
+                    Validation.optionalText(sceneData.description(), "scene description")));
             film.add(scene);
             for (ShotExport shotData : listOf(sceneData.shots())) {
                 scene.add(importShot(context, shotData, props, cast));
@@ -88,7 +90,7 @@ public class ImportFilmCommand implements Command<FilmInfo> {
             }
         }
         for (TextExport textData : listOf(data.texts())) {
-            String text = Validation.requireText(textData.text(), "text");
+            String text = Validation.requireText(textData.text(), "text", Validation.MAX_TEXT);
             ShotText shotText;
             if ("DIRECTION".equals(textData.type())) {
                 shotText = new StageDirection(text);
