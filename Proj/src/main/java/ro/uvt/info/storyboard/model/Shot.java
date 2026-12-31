@@ -7,6 +7,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
 import jakarta.persistence.OrderColumn;
 
 import java.util.ArrayList;
@@ -33,6 +34,7 @@ public class Shot implements StoryNode {
 
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "shot_id")
+    @OrderBy("id")
     private List<Marker> markers = new ArrayList<>();
 
     protected Shot() {
